@@ -57,5 +57,77 @@ APP.DATA.writing = [
   task: "Ihr Fahrrad wurde vor Ihrem Haus gestohlen. Sie schreiben an Ihre Versicherung.",
   points: ["Name und Anschrift / Versicherungsnummer", "Was passiert ist (wann, wo)", "Welcher Schaden", "Was Sie wollen"],
   model: "Sehr geehrte Damen und Herren,\n\nmein Name ist Daria Popescu, ich wohne in der Brunnengasse 8, 1160 Wien. Meine Versicherungsnummer ist 552-0981.\nGestern [[wurde]] mein Fahrrad vor meinem Haus gestohlen. Ich hatte es um 18 Uhr {{abgesperrt}}, aber am nächsten Morgen war es [[nicht]] mehr da.\nDas Fahrrad war zwei Jahre alt und hat 650 Euro [[gekostet]]. Ich habe den Diebstahl schon bei der Polizei {{gemeldet}}.\nIch [[möchte]] Sie bitten, den Schaden zu bezahlen. Die Rechnung und die Anzeige der Polizei schicke ich Ihnen [[im]] Anhang.\n\nMit freundlichen Grüßen\nDaria Popescu"
+},
+{
+  id: "w9", title: "Reparatur: Waschmaschine kaputt", sub: "an den Vermieter · formell",
+  task: "Die Waschmaschine in Ihrer Mietwohnung gehört dem Vermieter. Seit einer Woche ist sie kaputt. Sie schreiben an den Vermieter.",
+  points: ["Was kaputt ist und seit wann", "Welche Probleme das für Sie macht", "Bitte um Reparatur", "Wann Sie zu Hause sind"],
+  model: "Sehr geehrter Herr Fuchs,\n\nich [[wohne]] in Ihrer Wohnung in der Märzstraße 14, Tür 6. Leider ist die Waschmaschine seit einer Woche [[kaputt]]. Sie {{startet}} zwar, aber das Wasser läuft nicht ab.\nDas ist für uns ein großes Problem, [[weil]] wir zwei kleine Kinder haben und jeden Tag waschen {{müssen}}. Im Moment gehe ich in einen Waschsalon, [[aber]] das ist teuer und dauert lange.\n[[Könnten]] Sie bitte so bald wie möglich einen Techniker schicken? Ich bin am Montag und am Mittwoch {{den}} ganzen Tag zu Hause, an den anderen Tagen [[ab]] 17 Uhr.\n\nVielen Dank für Ihre Hilfe!\nMit freundlichen [[Grüßen]]\nHelin Arslan"
+},
+{
+  id: "w10", title: "Kündigung: Fitnessstudio", sub: "an ein Fitnessstudio · formell",
+  task: "Sie möchten Ihren Vertrag im Fitnessstudio kündigen. Sie schreiben an das Studio.",
+  points: ["Ihre Daten (Name, Mitgliedsnummer)", "Kündigung zum nächsten möglichen Termin", "Grund", "Bitte um Bestätigung"],
+  model: "Sehr geehrte Damen und Herren,\n\nhiermit [[kündige]] ich meinen Vertrag mit der Mitgliedsnummer 20417 zum nächsten möglichen {{Termin}}.\nIch bin seit zwei Jahren Mitglied und war immer sehr [[zufrieden]]. Leider habe ich jetzt eine neue Arbeit mit langen Arbeitszeiten, {{deshalb}} [[habe]] ich keine Zeit mehr für das Training.\nBitte buchen Sie ab dem Kündigungstermin kein Geld mehr von meinem Konto [[ab]].\nIch [[bitte]] Sie, mir die Kündigung schriftlich zu {{bestätigen}} und mir das genaue Enddatum [[mitzuteilen]].\n\nMit freundlichen Grüßen\nRoya Karimi"
+},
+{
+  id: "w11", title: "Termin beim Amt verschieben", sub: "an eine Behörde · formell",
+  task: "Sie haben einen Termin beim Magistrat, um einen Antrag abzugeben. An diesem Tag sind Sie krank. Sie schreiben eine E-Mail.",
+  points: ["Welcher Termin (Datum, Uhrzeit, Grund)", "Warum Sie nicht kommen können", "Bitte um neuen Termin", "Frage zu den Unterlagen"],
+  model: "Sehr geehrte Damen und Herren,\n\nich habe am Dienstag, dem 12. Mai, um 9.30 Uhr einen Termin bei [[Ihnen]], um meinen Antrag auf Familienbeihilfe {{abzugeben}}.\nLeider [[bin]] ich krank und habe eine Krankmeldung von meiner Ärztin. Ich kann den Termin {{deshalb}} nicht [[wahrnehmen]].\nKönnten Sie mir bitte einen neuen Termin [[geben]]? Am besten passt es mir in der übernächsten Woche, {{am}} liebsten am Vormittag.\nAußerdem möchte ich fragen, [[ob]] ich die Geburtsurkunde meines Kindes im Original mitbringen {{muss}} oder ob eine Kopie [[reicht]].\n\nMit freundlichen Grüßen\nZeynep Öztürk"
+},
+{
+  id: "w12", title: "Beschwerde: Hotel", sub: "an ein Hotel · formell",
+  task: "Sie waren drei Nächte in einem Hotel. Vieles war nicht so wie im Internet beschrieben. Sie schreiben an das Hotel.",
+  points: ["Wann Sie dort waren", "Was nicht in Ordnung war (2 Punkte)", "Was Sie schon an der Rezeption gesagt haben", "Was Sie jetzt erwarten"],
+  model: "Sehr geehrte Damen und Herren,\n\nvom 3. bis 6. August [[war]] ich mit meinem Mann in Ihrem Hotel. Leider war unser Aufenthalt nicht so schön, wie wir {{gehofft}} hatten.\nIm Internet [[stand]], dass alle Zimmer einen Balkon und eine Klimaanlage haben. Unser Zimmer hatte {{keinen}} Balkon, und die Klimaanlage hat nicht [[funktioniert]]. Außerdem war es in der Nacht sehr laut, [[weil]] das Zimmer direkt über der Bar lag.\nWir haben uns schon am ersten Abend an der Rezeption [[beschwert]], aber man {{konnte}} uns kein anderes Zimmer geben.\nWir [[erwarten]] deshalb, dass Sie uns einen Teil des Preises {{zurückzahlen}}.\n\nMit freundlichen Grüßen\nIlham Bakr"
+},
+{
+  id: "w13", title: "Bewerbung: Teilzeitstelle", sub: "an ein Geschäft · formell",
+  task: "Eine Bäckerei sucht eine Verkäuferin in Teilzeit. Sie schreiben eine kurze Bewerbung.",
+  points: ["Wo Sie die Anzeige gesehen haben", "Ihre Erfahrung", "Wann Sie arbeiten können", "Bitte um ein Gespräch"],
+  model: "Sehr geehrte Damen und Herren,\n\nich habe Ihre Anzeige im Schaufenster [[gesehen]] und bewerbe mich {{um}} die Stelle als Verkäuferin in Teilzeit.\nIch habe schon zwei Jahre in einem Supermarkt an der Kassa [[gearbeitet]]. Dort habe ich gelernt, freundlich und {{schnell}} mit Kunden [[umzugehen]]. Ich arbeite gern im Team und bin sehr zuverlässig.\nIch kann am Vormittag von Montag bis Freitag arbeiten, [[weil]] meine Kinder dann in der Schule {{sind}}. Am Samstag hätte ich auch [[Zeit]].\nÜber eine Einladung zu einem persönlichen Gespräch würde ich mich sehr [[freuen]].\n\nMit freundlichen Grüßen\nMalak Saleh"
+},
+{
+  id: "w14", title: "Anmeldung: Schwimmkurs für das Kind", sub: "an ein Hallenbad · formell",
+  task: "Sie möchten Ihren Sohn (7) für einen Schwimmkurs anmelden. Sie schreiben an das Hallenbad.",
+  points: ["Wen Sie anmelden möchten", "Was Ihr Sohn schon kann", "Fragen: Zeit, Preis", "Was man mitbringen muss"],
+  model: "Sehr geehrte Damen und Herren,\n\nich möchte meinen Sohn Can (7 Jahre) für [[den]] Schwimmkurs für Anfänger anmelden, {{den}} Sie auf Ihrer Homepage anbieten.\nCan war schon oft mit uns im Schwimmbad, aber er [[kann]] noch nicht allein schwimmen. Er hat keine Angst vor dem Wasser und [[freut]] sich {{sehr}} auf den Kurs.\nKönnten Sie mir bitte sagen, [[wann]] der Kurs stattfindet und wie viel er {{kostet}}? Gibt es auch einen Kurs am Samstag?\nAußerdem möchte ich wissen, was mein Sohn [[mitbringen]] muss.\n\nVielen Dank im Voraus!\nMit freundlichen [[Grüßen]]\nSevgi Yılmaz"
+},
+{
+  id: "w15", title: "Danke an die Nachbarin", sub: "an eine Nachbarin · halbformell",
+  task: "Ihre Nachbarin hat Ihnen geholfen, als Sie krank waren. Sie schreiben ihr eine Karte.",
+  points: ["Dank", "Wie es Ihnen jetzt geht", "Was die Nachbarin für Sie gemacht hat", "Einladung zum Kaffee"],
+  model: "Liebe Frau Weber,\n\nich möchte mich ganz herzlich [[bei]] Ihnen bedanken! Letzte Woche war ich sehr krank, und Sie haben mir so {{viel}} geholfen.\nSie [[sind]] für mich einkaufen gegangen, haben mir Suppe gebracht und sogar meine Medikamente aus der Apotheke [[geholt]]. Das war wirklich sehr {{lieb}} von Ihnen.\nJetzt [[geht]] es mir zum Glück wieder gut, und ich kann wieder arbeiten.\nAls kleines Dankeschön [[möchte]] ich Sie gern zu Kaffee und Kuchen einladen. {{Hätten}} Sie am Sonntagnachmittag Zeit?\n\nLiebe [[Grüße]]\nIhre Aylin"
+},
+{
+  id: "w16", title: "Einladung: Feier im Büro", sub: "an die Kolleginnen und Kollegen · halbformell",
+  task: "Sie haben Ihr Doktorat abgeschlossen und möchten Ihre Kolleginnen und Kollegen zu einer kleinen Feier einladen.",
+  points: ["Warum Sie feiern", "Wann und wo", "Essen und Getränke", "Bitte um Antwort"],
+  model: "Liebe Kolleginnen und Kollegen,\n\nich habe eine schöne Nachricht: Letzte Woche habe ich meine Prüfung [[bestanden]] und mein Studium endlich {{abgeschlossen}}!\nDas möchte ich gern mit euch [[feiern]]. Die Feier [[ist]] am Freitag, dem 20. Juni, ab 16 Uhr im großen Besprechungsraum im zweiten {{Stock}}.\nIch bringe Kuchen und Getränke mit. Wenn jemand Lust hat, etwas [[mitzubringen]], freue ich mich natürlich {{auch}}!\nBitte sagt mir bis Mittwoch Bescheid, [[ob]] ihr kommt, damit ich genug Essen {{einkaufen}} kann.\n\nIch freue mich [[auf]] euch!\nLiebe Grüße\nShirin"
+},
+{
+  id: "w17", title: "Bitte um Hilfe beim Umzug", sub: "an einen Freund · halbformell",
+  task: "Sie ziehen bald um und brauchen Hilfe. Sie schreiben einem Freund.",
+  points: ["Wann und wohin Sie umziehen", "Wobei Sie Hilfe brauchen", "Was Sie anbieten (Essen …)", "Bitte um Antwort"],
+  model: "Lieber Markus,\n\nwie geht es dir? Ich habe tolle Neuigkeiten: Wir haben endlich eine größere Wohnung [[gefunden]]! Am Samstag, dem 14. Oktober, {{ziehen}} wir in den 21. Bezirk.\nIch wollte dich fragen, [[ob]] du uns beim Umzug helfen kannst. Wir haben einen Transporter gemietet, aber wir brauchen noch jemanden, der die schweren Möbel [[trägt]]. Vor {{allem}} das Sofa und der Kasten sind sehr schwer.\nWir [[fangen]] um 9 Uhr an. Natürlich gibt es für alle Helfer Frühstück und am Abend {{kochen}} wir zusammen.\nKannst du mir bis Mittwoch [[Bescheid]] geben?\n\nLiebe Grüße\nDeine Nur"
+},
+{
+  id: "w18", title: "Verspätung erklären", sub: "an eine Kursleiterin · halbformell",
+  task: "Sie kommen morgen später in den Deutschkurs. Sie schreiben Ihrer Kursleiterin eine kurze Nachricht.",
+  points: ["Dass Sie später kommen", "Warum", "Wann Sie da sind", "Bitte um die Hausübung / Unterlagen"],
+  model: "Liebe Frau Brandl,\n\nich [[muss]] Ihnen leider mitteilen, dass ich morgen später in den Kurs komme.\nIch habe am Vormittag einen wichtigen Termin beim Zahnarzt, {{den}} ich nicht verschieben [[kann]]. Ich hoffe, dass ich um 10.30 Uhr [[da]] bin.\nKönnten Sie mir bitte sagen, {{welche}} Seiten wir in der ersten Stunde machen? Dann [[kann]] ich sie zu Hause nachholen.\nEs tut mir sehr leid, [[dass]] ich zu spät komme.\n\nViele Grüße\nPari"
+},
+{
+  id: "w19", title: "Entschuldigung: Elterngespräch verpasst", sub: "an einen Lehrer · formell",
+  task: "Sie hatten ein Gespräch mit dem Lehrer Ihrer Tochter, aber Sie haben es vergessen. Sie schreiben dem Lehrer.",
+  points: ["Entschuldigung", "Warum Sie nicht gekommen sind", "Vorschlag für einen neuen Termin", "Frage zur Schule"],
+  model: "Sehr geehrter Herr Lechner,\n\nich möchte mich bei Ihnen [[entschuldigen]], weil ich gestern nicht zu unserem Gespräch gekommen {{bin}}.\nIch hatte so viel Arbeit, dass ich den Termin leider [[vergessen]] habe. Das tut mir wirklich {{leid}}.\nDas Gespräch ist mir sehr wichtig, [[denn]] ich möchte wissen, wie es meiner Tochter in der Schule geht. [[Wäre]] es möglich, nächste Woche einen neuen Termin zu {{machen}}? Am Dienstag oder Donnerstag nach 15 Uhr hätte ich Zeit.\nAußerdem möchte ich fragen, [[wie]] ich Elif beim Lesen zu Hause {{unterstützen}} kann.\n\nMit freundlichen Grüßen\nGül Kılıç"
+},
+{
+  id: "w20", title: "Bitte: Katze füttern", sub: "an eine Nachbarin · halbformell",
+  task: "Sie fahren eine Woche in den Urlaub. Sie bitten Ihre Nachbarin, Ihre Katze zu füttern.",
+  points: ["Wann Sie weg sind", "Was die Nachbarin machen soll", "Wo Futter und Schlüssel sind", "Dank / kleines Geschenk"],
+  model: "Liebe Sabine,\n\nwir fahren vom 2. bis 9. Juli nach Kroatien und [[haben]] eine große Bitte: Könntest du in dieser Zeit unsere Katze Mimi [[füttern]]?\nEs reicht, wenn du einmal am Tag zu uns {{kommst}}. Bitte gib ihr eine Dose Futter und frisches Wasser und [[mach]] das Katzenklo sauber.\nDas Futter [[steht]] in der Küche im Kasten neben dem Kühlschrank. Den Schlüssel {{gebe}} ich dir am Freitagabend, [[wenn]] du zu Hause bist.\nVielen, vielen Dank! Wir bringen dir natürlich etwas aus dem Urlaub [[mit]].\n\nLiebe Grüße\nDeine Elena"
 }
 ];
