@@ -1,0 +1,297 @@
+/* OIF_B1_Lernen — shared building blocks: exercise engine, hint toggles, timer, read-aloud (text-to-speech).
+   Exercise item formats (data files use these):
+     {t:"mc",   q, o:[...], a:index, h:"hint", s:"short explanation shown after checking"}
+     {t:"tf",   q, a:true|false, h, s}
+     {t:"gap",  q:"Ich bleibe zu Hause, [[weil]] ich krank [[bin]].", h, s}   typed gaps; [[a/b]] = several right answers
+     {t:"order",w:"Am Montag gehe ich zum Arzt.", h, s}                      build the sentence from shuffled words
+     {t:"open", q, m:"model answer", h}                                     free answer, she compares with a model
+   Hints never give the answer; the solution only appears after she pressed "Prüfen" once. */
+(function (APP) {
+  const U = APP.U, $ = U.$, $$ = U.$$;
+  const UI = (APP.UI = {});
+
+  /* ---------- small helpers ---------- */
+  UI.norm = s => String(s || "").toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .replace(/[„“"'.,!?;:()]/g, " ").replace(/\s+/g, " ").trim();
+  UI.shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  UI.pick = (a, n) => UI.shuffle(a).slice(0, n);
+  /* tiny markup for teaching texts: **bold**, _italic_, `kbd`, line breaks */
+  UI.md = s => U.esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/_(.+?)_/g, "<i>$1</i>").replace(/`(.+?)`/g, '<span class="kbd">$1</span>').replace(/\n/g, "<br>");
+  UI.hintHTML = (h, label) => h ? '<button class="ghost hintbtn" type="button">💡 ' + (label || "Tipp") + '</button>' : "";
+  UI.wireHints = root => $$(".hintbtn", root).forEach(b => {
+    if (b._w) return; b._w = 1;
+    b.addEventListener("click", () => {
+      const box = b.closest(".ex,.card,.part").querySelector(".hint");
+      if (box) box.hidden = !box.hidden;
+    });
+  });
+  UI.mark = (key, ok) => { if (!key) return; const D = APP.D.done; if (D[key] !== 1) D[key] = ok ? 1 : 0; APP.saveSoon(); };
+  UI.countDone = prefix => Object.keys(APP.D.done).filter(k => k.startsWith(prefix) && APP.D.done[k] === 1).length;
+
+  /* ---------- the exercise engine ---------- */
+  function itemHTML(it, n) {
+    let body = "";
+    if (it.t === "mc") {
+      body = '<div class="q">' + UI.md(it.q) + '</div><div class="opts' + (it.inline ? " inline" : "") + '">' +
+        it.o.map((o, i) => '<label class="opt"><input type="radio" name="r' + n + '" value="' + i + '"><span>' + (it.letters === false ? "" : "<b>" + "abcdefghij"[i] + ".</b> ") + UI.md(o) + "</span></label>").join("") + "</div>";
+    } else if (it.t === "tf") {
+      body = '<div class="q">' + UI.md(it.q) + '</div><div class="opts inline">' +
+        '<label class="opt"><input type="radio" name="r' + n + '" value="1"><span>richtig</span></label>' +
+        '<label class="opt"><input type="radio" name="r' + n + '" value="0"><span>falsch</span></label></div>';
+    } else if (it.t === "gap") {
+      let g = 0;
+      body = '<div class="q gaptext">' + U.esc(it.q).replace(/\[\[(.+?)\]\]/g, (m, a) => {
+        const w = Math.max(70, Math.min(220, a.split("/")[0].length * 11 + 24));
+        return '<input class="gap" data-g="' + (g++) + '" style="width:' + w + 'px" autocomplete="off" spellcheck="false">';
+      }).replace(/\n/g, "<br>") + "</div>";
+    } else if (it.t === "order") {
+      const words = it.w.replace(/[.?!]$/, "").split(/\s+/);
+      body = '<div class="q">' + (it.q ? UI.md(it.q) : "Bilde den Satz:") + '</div><div class="chips target"></div><div class="chips pool">' +
+        UI.shuffle(words).map(w => '<button type="button" class="chip">' + U.esc(w) + "</button>").join("") + "</div>";
+    } else if (it.t === "open") {
+      body = '<div class="q">' + UI.md(it.q) + '</div><textarea rows="3" placeholder="Deine Antwort…"></textarea>';
+    }
+    return '<div class="ex" data-n="' + n + '"><span class="n">' + (it.num || n + 1) + "</span>" + body +
+      '<div class="exbar"><button type="button" class="b chk">' + (it.t === "open" ? "Musterlösung" : "Prüfen") + "</button>" + UI.hintHTML(it.h) +
+      '<button type="button" class="ghost solbtn" hidden>Lösung zeigen</button><span class="fb"></span></div>' +
+      (it.h ? '<div class="hint" hidden>' + UI.md(it.h) + UI.trBtn(it.h, it.htr) + "</div>" : "") + '<div class="solbox"></div></div>';
+  }
+  function answerText(it) {
+    if (it.t === "mc") return "abcdefghij"[it.a] + ". " + it.o[it.a];
+    if (it.t === "tf") return it.a ? "richtig" : "falsch";
+    if (it.t === "gap") return (it.q.match(/\[\[(.+?)\]\]/g) || []).map(m => m.slice(2, -2).split("/")[0]).join(" · ");
+    if (it.t === "order") return it.w;
+    return it.m || "";
+  }
+  function check(it, el) {
+    if (it.t === "mc" || it.t === "tf") {
+      const r = $("input:checked", el); if (!r) return null;
+      const want = it.t === "mc" ? String(it.a) : (it.a ? "1" : "0");
+      $$(".opt", el).forEach(o => o.classList.remove("right", "wrong"));
+      r.closest(".opt").classList.add(r.value === want ? "right" : "wrong");
+      return r.value === want;
+    }
+    if (it.t === "gap") {
+      const answers = (it.q.match(/\[\[(.+?)\]\]/g) || []).map(m => m.slice(2, -2).split("/"));
+      let all = true, any = false;
+      $$("input.gap", el).forEach((inp, i) => {
+        if (inp.value.trim()) any = true;
+        const ok = answers[i].some(a => UI.norm(a) === UI.norm(inp.value));
+        inp.classList.toggle("right", ok); inp.classList.toggle("wrong", !ok); if (!ok) all = false;
+      });
+      return any ? all : null;
+    }
+    if (it.t === "order") {
+      const got = $$(".target .chip", el).map(c => c.textContent).join(" ");
+      if (!got) return null;
+      const okList = [it.w].concat(it.alt || []);
+      return okList.some(w => UI.norm(w) === UI.norm(got));
+    }
+    return true;
+  }
+  /* render a list of items into el. opts: {key:"g.v2", onScore(right,total), checkAll:true} */
+  UI.exercises = function (el, items, opts) {
+    opts = opts || {};
+    el.innerHTML = items.map((it, i) => itemHTML(it, i)).join("") +
+      (opts.checkAll === false ? "" : '<div class="row"><button type="button" class="b primary allchk">Alle prüfen</button><span class="spacer"></span><span class="score" hidden></span></div>');
+    $$(".ex", el).forEach(ex => {
+      const it = items[+ex.dataset.n], key = opts.key ? opts.key + "." + (it.id || ex.dataset.n) : null;
+      if (it.t === "order") {
+        const target = $(".target", ex), pool = $(".pool", ex);
+        pool.addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; const t = c.cloneNode(true); t._src = c; c.classList.add("used"); target.appendChild(t); ex.classList.remove("ok", "no"); });
+        target.addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; c._src.classList.remove("used"); c.remove(); ex.classList.remove("ok", "no"); });
+      }
+      if (it.t === "gap") $$("input.gap", ex).forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") $(".chk", ex).click(); }));
+      $(".chk", ex).addEventListener("click", () => {
+        const fb = $(".fb", ex), sol = $(".solbtn", ex);
+        if (it.t === "open") { $(".solbox", ex).innerHTML = '<div class="sol"><b>Musterlösung:</b><br>' + UI.md(it.m || "") + "</div>"; UI.mark(key, true); return; }
+        const r = check(it, ex);
+        if (r === null) { fb.textContent = "Bitte zuerst antworten."; return; }
+        ex.classList.toggle("ok", r); ex.classList.toggle("no", !r);
+        fb.innerHTML = r ? "✓ Richtig!" + (it.s ? " " + UI.md(it.s) : "") : "Noch nicht ganz. Schau dir den Tipp an oder versuch es nochmal.";
+        sol.hidden = r; ex._res = r; UI.mark(key, r);
+      });
+      $(".solbtn", ex).addEventListener("click", () => {
+        $(".solbox", ex).innerHTML = '<div class="sol"><b>Lösung:</b> ' + U.esc(answerText(it)) + (it.s ? "<br>" + UI.md(it.s) : "") + "</div>";
+      });
+    });
+    UI.wireHints(el);
+    const all = $(".allchk", el);
+    if (all) all.addEventListener("click", () => {
+      let right = 0, total = 0;
+      $$(".ex", el).forEach(ex => { const it = items[+ex.dataset.n]; if (it.t === "open") return; total++; $(".chk", ex).click(); if (ex._res) right++; });
+      const sc = $(".score", el); sc.hidden = false;
+      sc.textContent = right + " von " + total + " richtig" + (right === total ? " — wunderbar! 🌸" : right >= total * 0.6 ? " — gut gemacht!" : " — jeder Versuch hilft. 🌱");
+      if (opts.onScore) opts.onScore(right, total);
+    });
+  };
+
+  /* ---------- timer: stopwatch (+) or countdown (−), lives in the top bar ---------- */
+  const T = (UI.timer = { mode: "up", sec: 0, min: 10, run: false, h: null });
+  function fmt(s) { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+  function chime() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [523, 659, 784].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; o.type = "sine";
+        g.gain.setValueAtTime(0, ctx.currentTime + i * .25); g.gain.linearRampToValueAtTime(.12, ctx.currentTime + i * .25 + .05);
+        g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + i * .25 + 1.2);
+        o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + i * .25); o.stop(ctx.currentTime + i * .25 + 1.3);
+      });
+    } catch (e) { }
+  }
+  function paint() {
+    const box = $("#timerSlot .timer"); if (!box) return;
+    $(".tv", box).textContent = fmt(T.mode === "up" ? T.sec : T.min * 60 - T.sec);
+    $(".go", box).textContent = T.run ? "Pause" : "Start";
+    $(".tmin", box).hidden = T.mode === "up";
+  }
+  function tick() {
+    T.sec++;
+    if (T.mode === "down" && T.sec >= T.min * 60) { stop(); chime(); $("#timerSlot .timer").classList.add("end"); APP.toast("Die Zeit ist um. Kein Stress — du kannst in Ruhe fertig machen."); }
+    paint();
+  }
+  function stop() { T.run = false; clearInterval(T.h); paint(); }
+  UI.showTimer = function (on, preset) {
+    const slot = $("#timerSlot");
+    if (!on) { slot.innerHTML = ""; return; }
+    if (preset) { stop(); T.mode = "down"; T.min = preset; T.sec = 0; }
+    slot.innerHTML = '<div class="timer" title="Stoppuhr oder Countdown — ganz wie du willst"><span>⏱</span>' +
+      '<select class="tmode"><option value="up">Stoppuhr ＋</option><option value="down">Countdown −</option></select>' +
+      '<input class="tmin" type="number" min="1" max="120" value="' + T.min + '" title="Minuten"><span class="tv">00:00</span>' +
+      '<button class="go">Start</button><button class="rs" title="Zurücksetzen">↺</button></div>';
+    const box = $(".timer", slot); $(".tmode", box).value = T.mode;
+    $(".tmode", box).addEventListener("change", e => { stop(); T.mode = e.target.value; T.sec = 0; box.classList.remove("end"); paint(); });
+    $(".tmin", box).addEventListener("change", e => { T.min = Math.max(1, +e.target.value || 1); if (!T.run) T.sec = 0; paint(); });
+    $(".go", box).addEventListener("click", () => { if (T.run) stop(); else { if (T.mode === "down" && T.sec >= T.min * 60) T.sec = 0; box.classList.remove("end"); T.run = true; T.h = setInterval(tick, 1000); paint(); } });
+    $(".rs", box).addEventListener("click", () => { stop(); T.sec = 0; box.classList.remove("end"); paint(); });
+    paint();
+  };
+
+  /* ---------- read aloud (the browser's own German voices; used for Hören and vocabulary) ---------- */
+  const synth = window.speechSynthesis;
+  UI.voices = () => synth ? synth.getVoices().filter(v => /^de/i.test(v.lang)).sort((a, b) => (/AT/i.test(b.lang) - /AT/i.test(a.lang))) : [];
+  if (synth) synth.onvoiceschanged = () => { UI._v = UI.voices(); };
+  function voice(which) {
+    const vs = UI.voices(); if (!vs.length) return null;
+    const pref = vs.find(v => v.name === APP.S.voice);
+    if (which === 1) return pref || vs[0];
+    const other = vs.filter(v => v !== (pref || vs[0]));
+    return other[0] || pref || vs[0];
+  }
+  UI.canSpeak = () => !!synth;
+  UI.stop = () => { if (synth) synth.cancel(); };
+  /* lines: string or [{s:"A"|"B"|"N", t:"..."}]; speakers A/N use voice 1, B uses voice 2 (or a different pitch) */
+  UI.say = function (lines, onEnd) {
+    if (!synth) { APP.toast("Dein Browser kann leider nicht vorlesen."); return; }
+    synth.cancel();
+    if (typeof lines === "string") lines = [{ s: "A", t: lines }];
+    lines.forEach((l, i) => {
+      const u = new SpeechSynthesisUtterance(l.t.replace(/^[A-ZÄÖÜa-zäöü .]+:\s/, ""));
+      const v = voice(l.s === "B" ? 2 : 1); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "de-DE";
+      u.rate = APP.S.rate || 0.9; u.pitch = l.s === "B" && voice(2) === voice(1) ? 1.25 : 1;
+      if (i === lines.length - 1 && onEnd) u.onend = onEnd;
+      synth.speak(u);
+    });
+  };
+  UI.sayBtn = text => '<button type="button" class="say" data-say="' + U.esc(text) + '" title="Vorlesen">🔊</button>';
+  document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) UI.say(b.dataset.say); });
+
+  /* ---------- reading texts with clickable vocabulary: {{Wort|Bedeutung}} ---------- */
+  UI.glossText = function (s) {
+    return U.esc(s).replace(/\{\{(.+?)\|(.+?)\}\}/g, (m, w, g) => '<span class="vw" data-w="' + w + '" data-g="' + g + '">' + w + "</span>");
+  };
+  UI.glossList = s => { const out = []; String(s).replace(/\{\{(.+?)\|(.+?)\}\}/g, (m, w, g) => { out.push([w, g]); }); return out; };
+  UI.plain = s => String(s).replace(/\{\{(.+?)\|(.+?)\}\}/g, "$1");
+  document.addEventListener("click", e => {
+    const w = e.target.closest(".vw"); if (!w) return;
+    e.stopPropagation(); UI.wordPopup(w.dataset.w, e.clientX, e.clientY, "", w.dataset.g);
+  });
+  /* add a word to her cards (used from reading glossaries) */
+  UI.addCard = function (de, en, ex, tr) {
+    const m = de.match(/^(der|die|das)\s+(.+)$/i);
+    const c = { id: U.uid(), de: m ? m[2] : de, art: m ? m[1].toLowerCase() : "", pl: "", en: en, tr: tr || "", ex: ex || "", own: true, src: "text", box: 0 };
+    const loc = UI.lookupLocal(c.de); if (loc) { c.pl = c.pl || loc.pl || ""; c.art = c.art || loc.art || ""; c.tr = c.tr || loc.tr || ""; c.en = c.en || loc.en; }
+    if (APP.D.cards.some(k => UI.norm(k.de) === UI.norm(c.de))) { APP.toast("„" + c.de + "“ ist schon in deinen Karten."); return; }
+    APP.D.cards.push(c); APP.save(); APP.toast("„" + c.de + "“ zu deinen Karten hinzugefügt. 🌱");
+  };
+
+  /* ---------- translation: local first (vocab pool, her cards, text glossaries), then MyMemory online.
+     Only the selected word/hint text is sent; results are cached in localStorage. ---------- */
+  const TKEY = "oifb1lernen.tr";
+  let tcache = {}; try { tcache = JSON.parse(localStorage.getItem(TKEY) || "{}"); } catch (e) { }
+  UI.translate = async function (text, lang) {
+    const k = lang + "|" + text; if (tcache[k]) return tcache[k];
+    const r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text.slice(0, 480)) + "&langpair=de|" + lang);
+    const j = await r.json(); let t = j && j.responseData && j.responseData.translatedText || "";
+    if (/MYMEMORY WARNING|INVALID/i.test(t)) t = "";
+    if (t) { tcache[k] = t; try { localStorage.setItem(TKEY, JSON.stringify(tcache)); } catch (e) { } }
+    return t;
+  };
+  UI.lookupLocal = function (w) {
+    const n = UI.norm(w).replace(/^(der|die|das) /, "");
+    const tr = APP.DATA.vocabTR || {};
+    const c = (APP.D.cards || []).find(x => UI.norm(x.de) === n);
+    if (c) return { de: (c.art ? c.art + " " : "") + c.de, en: c.en, tr: c.tr || tr[c.de] || "", ex: c.ex, art: c.art, pl: c.pl, have: true };
+    const p = (APP.DATA.vocab || []).find(x => UI.norm(x.de) === n || UI.norm(x.pl) === n);
+    if (p) return { de: (p.art ? p.art + " " : "") + p.de, en: p.en, tr: tr[p.de] || "", ex: p.ex, art: p.art, pl: p.pl };
+    return null;
+  };
+  let pop = null;
+  function closePop() { if (pop) { pop.remove(); pop = null; } }
+  UI.wordPopup = async function (word, x, y, sentence, presetEn) {
+    closePop();
+    word = word.trim().replace(/^[„"'(]+|[.,;:!?“"')]+$/g, ""); if (!word) return;
+    pop = document.createElement("div"); pop.className = "wpop";
+    pop.style.left = Math.min(x, innerWidth - 300) + "px"; pop.style.top = Math.min(y + 8, innerHeight - 200) + "px";
+    document.body.appendChild(pop);
+    const loc = UI.lookupLocal(word);
+    const info = loc || { de: word, en: presetEn || "…", tr: "…" };
+    const paint = () => {
+      if (!pop) return;
+      pop.innerHTML = '<div class="row"><b>' + U.esc(info.de) + "</b>" + UI.sayBtn(info.de) + '<span class="spacer"></span><button class="ghost" data-x>✕</button></div>' +
+        '<div>🇬🇧 ' + U.esc(info.en || "—") + '</div><div>🇹🇷 ' + U.esc(info.tr || "—") + "</div>" + (info.pl ? '<div class="dim small">Plural: ' + U.esc(info.pl) + "</div>" : "") +
+        '<div class="row" style="margin-top:8px">' + (info.have ? '<span class="dim small">✓ schon in deinen Karten</span>' : '<button class="b primary" data-save>＋ Als Karte speichern</button>') + "</div>" +
+        (loc ? "" : '<div class="dim small" style="margin-top:4px">Online-Übersetzung, kann ungenau sein.</div>');
+      const s = $("[data-save]", pop); if (s) s.addEventListener("click", () => { UI.addCard(info.de, info.en, sentence || info.ex || "", info.tr); closePop(); });
+      $("[data-x]", pop).addEventListener("click", closePop);
+    };
+    paint();
+    if (!loc || !loc.tr || !loc.en) {
+      try {
+        const [en, tr] = await Promise.all([info.en && info.en !== "…" ? info.en : UI.translate(word, "en"), info.tr && info.tr !== "…" ? info.tr : UI.translate(word, "tr")]);
+        info.en = en || info.en; info.tr = tr || info.tr; if (info.en === "…") info.en = "(keine Übersetzung gefunden)"; if (info.tr === "…") info.tr = "(çeviri bulunamadı)";
+      } catch (e) { if (info.en === "…") info.en = "(offline — keine Übersetzung)"; if (info.tr === "…") info.tr = "(çevrimdışı)"; }
+      paint();
+    }
+  };
+  /* right-click on a highlighted word anywhere in the app */
+  document.addEventListener("contextmenu", e => {
+    if (e.target.closest("input,textarea")) return;
+    const sel = String(window.getSelection() || "").trim();
+    if (!sel || sel.split(/\s+/).length > 4 || sel.length > 60) return;
+    e.preventDefault();
+    let sentence = "";
+    try { const t = window.getSelection().anchorNode.textContent || ""; const m = t.match(new RegExp("[^.!?\\n]*" + sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[^.!?\\n]*[.!?]?")); sentence = m ? m[0].trim().slice(0, 160) : ""; } catch (er) { }
+    UI.wordPopup(sel, e.clientX, e.clientY, sentence);
+  });
+  document.addEventListener("mousedown", e => { if (pop && !e.target.closest(".wpop")) closePop(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closePop(); });
+  /* Turkish for a hint: hand-written if the item has "htr", otherwise translated on demand */
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-trh]"); if (!b) return;
+    const box = b.closest(".hint"), out = $(".trout", box); if (!out) return;
+    if (!out.hidden && out.textContent) { out.hidden = true; return; }
+    out.hidden = false;
+    if (b.dataset.tr) { out.textContent = "🇹🇷 " + b.dataset.tr; return; }
+    out.textContent = "🇹🇷 …";
+    try { const t = await UI.translate(b.dataset.trh, "tr"); out.textContent = "🇹🇷 " + (t || "(çeviri bulunamadı)"); }
+    catch (er) { out.textContent = "🇹🇷 (çevrimdışı — internet gerekli)"; }
+  });
+  UI.trBtn = (de, tr) => APP.S.hintsTR === false ? "" : ' <button type="button" class="ghost small" data-trh="' + U.esc(String(de).replace(/\*\*|_|`/g, "")) + '"' + (tr ? ' data-tr="' + U.esc(tr) + '"' : "") + '>🇹🇷 Türkçe</button><div class="trout" hidden></div>';
+
+  /* ---------- simple list/tile helpers for the section screens ---------- */
+  UI.tiles = (list, attr) => '<div class="grid">' + list.map(x => '<button class="tile" ' + attr + '="' + x.id + '"><span class="done">' + (x.done || "") + "</span><b>" + U.esc(x.title) + "</b><small>" + U.esc(x.sub || "") + "</small></button>").join("") + "</div>";
+  UI.backBtn = label => '<button class="b back" data-back>← ' + (label || "Zurück") + "</button>";
+})(window.APP);

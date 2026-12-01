@@ -1,0 +1,20 @@
+{
+  "name": "OIF_B1_Lernen",
+  "short_name": "OIF_B1_Lernen",
+  "description": "Ruhige Lern-App für die ÖIF Integrationsprüfung B1",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#a9cdd2",
+  "theme_color": "#a9cdd2",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "file_handlers": [
+    { "action": "./index.html", "accept": { "application/x-oifb1lernen": [".b1l"] } }
+  ],
+  "id": "/oifb1lernen-4b024518c2/",
+  "launch_handler": { "client_mode": "navigate-existing" },
+  "handle_links": "preferred"
+}
