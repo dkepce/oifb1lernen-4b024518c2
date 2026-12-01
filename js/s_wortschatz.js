@@ -5,12 +5,14 @@
   const pool = () => (APP.DATA && APP.DATA.vocab) || [];
   const full = c => (c.art ? c.art + " " : "") + c.de;
   const trOf = c => c.tr || ((APP.DATA && APP.DATA.vocabTR) || {})[c.de] || "";
+  const formsOf = c => c.forms || ((APP.DATA && APP.DATA.vocabForms) || {})[c.de] || "";
+  const formsLine = c => formsOf(c) ? '<div class="small" style="margin-top:4px"><b>' + U.esc(formsOf(c).replace(/^(.*?) · (.*)$/, "Präteritum: $1 · Perfekt: $2")) + "</b></div>" : "";
 
   function addFromPool(n, topic) {
     const have = new Set(APP.D.cards.map(c => c.src)), haveW = new Set(APP.D.cards.map(c => UI.norm(c.de)));
     const free = pool().filter(p => !have.has(p.id) && !haveW.has(UI.norm(p.de)) && (!topic || p.topic === topic));
     const take = UI.pick(free, n);
-    take.forEach(p => APP.D.cards.push({ id: U.uid(), de: p.de, art: p.art, pl: p.pl, en: p.en, tr: trOf(p), ex: p.ex, own: false, src: p.id, topic: p.topic, box: 0 }));
+    take.forEach(p => APP.D.cards.push({ id: U.uid(), de: p.de, art: p.art, pl: p.pl, en: p.en, tr: trOf(p), forms: formsOf(p), ex: p.ex, own: false, src: p.id, topic: p.topic, box: 0 }));
     APP.save();
     APP.toast(take.length ? take.length + " neue Karten dazu. 🌱" + (take.length < n ? " (Mehr gibt es in diesem Thema nicht.)" : "") : "In diesem Thema hast du schon alle Karten.");
   }
@@ -30,8 +32,8 @@
     if (!card) { APP.sub(null); return; }
     const front = dir === "de" ? '<div class="art">' + U.esc(card.art) + '</div><div class="w">' + U.esc(card.de) + "</div>" : '<div class="w" style="font-size:1.2em">🇬🇧 ' + U.esc(card.en) + '</div><div class="w" style="font-size:1.2em">🇹🇷 ' + U.esc(trOf(card) || "–") + "</div>";
     const back = dir === "de"
-      ? '<div style="font-size:1.25em;margin:4px 0">🇬🇧 ' + U.esc(card.en || "–") + '</div><div style="font-size:1.25em;margin:4px 0">🇹🇷 ' + U.esc(trOf(card) || "–") + "</div>" + (card.pl ? '<div class="dim">Plural: ' + U.esc(card.pl) + "</div>" : "") + (card.ex ? '<div class="small" style="margin-top:8px"><i>' + U.esc(card.ex) + "</i></div>" : "")
-      : '<div class="w">' + U.esc(full(card)) + "</div>" + (card.pl ? '<div class="dim">Plural: ' + U.esc(card.pl) + "</div>" : "") + (card.ex ? '<div class="small" style="margin-top:8px"><i>' + U.esc(card.ex) + "</i></div>" : "");
+      ? '<div style="font-size:1.25em;margin:4px 0">🇬🇧 ' + U.esc(card.en || "–") + '</div><div style="font-size:1.25em;margin:4px 0">🇹🇷 ' + U.esc(trOf(card) || "–") + "</div>" + (card.pl ? '<div class="dim">Plural: ' + U.esc(card.pl) + "</div>" : "") + formsLine(card) + (card.ex ? '<div class="small" style="margin-top:8px"><i>' + U.esc(card.ex) + "</i></div>" : "")
+      : '<div class="w">' + U.esc(full(card)) + "</div>" + (card.pl ? '<div class="dim">Plural: ' + U.esc(card.pl) + "</div>" : "") + formsLine(card) + (card.ex ? '<div class="small" style="margin-top:8px"><i>' + U.esc(card.ex) + "</i></div>" : "");
     st.innerHTML = '<div class="wrap">' + UI.backBtn("Übersicht") + '<div class="row"><span class="dim small">Klick auf die Karte zum Umdrehen. Box ' + (card.box || 0) + "/5</span><span class=\"spacer\"></span>" +
       '<button class="b" id="dirBtn">' + (dir === "de" ? "DE → EN" : "EN → DE") + " ⇄</button></div>" +
       '<div class="flash" id="fl"><div class="inner"><div class="face front">' + front + '</div><div class="face back">' + back + "</div></div></div>" +
@@ -88,9 +90,10 @@
       '<h3>✏️ Eigene Karte</h3><div class="card"><div class="row"><select id="nArt"><option value="">–</option><option>der</option><option>die</option><option>das</option></select>' +
       '<input type="text" id="nDe" placeholder="Wort (z. B. Mietvertrag)" style="flex:1;min-width:160px"><input type="text" id="nPl" placeholder="Plural (optional)" style="width:150px"></div>' +
       '<div class="row" style="margin-top:6px"><input type="text" id="nEn" placeholder="🇬🇧 English" style="flex:1"><input type="text" id="nTr" placeholder="🇹🇷 Türkçe" style="flex:1"></div>' +
+      '<div class="row" style="margin-top:6px"><input type="text" id="nFo" placeholder="Verb? Präteritum · Perfekt, z. B. ging · ist gegangen (optional)" style="flex:1"></div>' +
       '<div class="row" style="margin-top:6px"><input type="text" id="nEx" placeholder="Beispielsatz (optional)" style="flex:1"><button class="b primary" id="nAdd">Speichern</button></div></div>' +
       '<h3>Alle Karten</h3><div class="row" style="margin-bottom:8px"><input type="text" id="wq" placeholder="Suchen…" value="' + U.esc(APP.ui.wq || "") + '" style="max-width:260px"></div>' +
-      '<div class="cardlist">' + shown.slice(0, 300).map(c => '<div class="card"><div class="row"><b>' + U.esc(full(c)) + "</b>" + UI.sayBtn(full(c)) + '<span class="spacer"></span><span class="dim small">Box ' + (c.box || 0) + '</span><button class="ghost" data-del="' + c.id + '" title="Löschen">✕</button></div><div class="small">🇬🇧 ' + U.esc(c.en) + (trOf(c) ? " · 🇹🇷 " + U.esc(trOf(c)) : "") + (c.pl ? ' <span class="dim">· Pl. ' + U.esc(c.pl) + "</span>" : "") + "</div>" + (c.ex ? '<div class="small dim"><i>' + U.esc(c.ex) + "</i></div>" : "") + (c.own ? '<div class="small dim">✏️ eigene Karte</div>' : "") + "</div>").join("") + "</div>" +
+      '<div class="cardlist">' + shown.slice(0, 300).map(c => '<div class="card"><div class="row"><b>' + U.esc(full(c)) + "</b>" + UI.sayBtn(full(c)) + '<span class="spacer"></span><span class="dim small">Box ' + (c.box || 0) + '</span><button class="ghost" data-edit="' + c.id + '" title="Bearbeiten">✏️</button><button class="ghost" data-del="' + c.id + '" title="Löschen">✕</button></div><div class="small">🇬🇧 ' + U.esc(c.en) + (trOf(c) ? " · 🇹🇷 " + U.esc(trOf(c)) : "") + (c.pl ? ' <span class="dim">· Pl. ' + U.esc(c.pl) + "</span>" : "") + "</div>" + (formsOf(c) ? '<div class="small">⏪ ' + U.esc(formsOf(c)) + "</div>" : "") + (c.ex ? '<div class="small dim"><i>' + U.esc(c.ex) + "</i></div>" : "") + (c.own ? '<div class="small dim">✏️ eigene Karte</div>' : "") + "</div>").join("") + "</div>" +
       (shown.length > 300 ? '<p class="dim small">… und ' + (shown.length - 300) + " weitere (benutze die Suche).</p>" : "") + "</div>";
     $("#goStudy").addEventListener("click", () => APP.sub({ mode: "study", dir: "de" }));
     $("#goArt").addEventListener("click", () => APP.sub({ mode: "art" }));
@@ -99,10 +102,23 @@
     $("#nAdd").addEventListener("click", () => {
       const de = $("#nDe").value.trim(), en = $("#nEn").value.trim();
       if (!de) { APP.toast("Bitte schreib zuerst das Wort."); return; }
-      APP.D.cards.push({ id: U.uid(), de, art: $("#nArt").value, pl: $("#nPl").value.trim(), en, tr: $("#nTr").value.trim(), ex: $("#nEx").value.trim(), own: true, src: "own", box: 0 });
+      APP.D.cards.push({ id: U.uid(), de, art: $("#nArt").value, pl: $("#nPl").value.trim(), en, tr: $("#nTr").value.trim(), forms: $("#nFo").value.trim(), ex: $("#nEx").value.trim(), own: true, src: "own", box: 0 });
       APP.save(); APP.toast("Karte gespeichert. 🌱"); APP.render();
     });
     const wq = $("#wq"); wq.addEventListener("input", U.debounce(() => { APP.ui.wq = wq.value; APP.saveUI(); APP.render(); setTimeout(() => { const n = $("#wq"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }, 350));
+    $$("[data-edit]").forEach(b => b.addEventListener("click", () => {
+      const c = APP.D.cards.find(x => x.id === b.dataset.edit); if (!c) return;
+      const box = b.closest(".card");
+      const f = (id, label, v) => '<label class="small" style="display:block;margin-top:4px">' + label + '<input type="text" data-f="' + id + '" value="' + U.esc(v || "") + '" style="width:100%"></label>';
+      box.innerHTML = '<div class="row"><select data-f="art">' + ["", "der", "die", "das"].map(a => "<option" + (a === c.art ? " selected" : "") + ">" + a + "</option>").join("") + '</select><input type="text" data-f="de" value="' + U.esc(c.de) + '" style="flex:1"></div>' +
+        f("en", "🇬🇧 English", c.en) + f("tr", "🇹🇷 Türkçe", trOf(c)) + f("pl", "Plural", c.pl) + f("forms", "Präteritum · Perfekt (z. B. ging · ist gegangen)", formsOf(c)) + f("ex", "Beispielsatz", c.ex) +
+        '<div class="row" style="margin-top:6px"><button class="b primary" data-ok>Speichern</button><button class="ghost" data-no>Abbrechen</button></div>';
+      $("[data-ok]", box).addEventListener("click", () => {
+        $$("[data-f]", box).forEach(i => { c[i.dataset.f] = i.value.trim(); });
+        APP.save(); APP.toast("Karte gespeichert."); APP.render();
+      });
+      $("[data-no]", box).addEventListener("click", () => APP.render());
+    }));
     $$("[data-del]").forEach(b => b.addEventListener("click", () => {
       const c = APP.D.cards.find(x => x.id === b.dataset.del);
       if (c && confirm("Karte „" + full(c) + "“ löschen?")) { APP.D.cards = APP.D.cards.filter(x => x !== c); APP.save(); APP.render(); }

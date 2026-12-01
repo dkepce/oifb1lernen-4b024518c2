@@ -219,10 +219,11 @@
     e.stopPropagation(); UI.wordPopup(w.dataset.w, e.clientX, e.clientY, "", w.dataset.g);
   });
   /* add a word to her cards (used from reading glossaries) */
-  UI.addCard = function (de, en, ex, tr) {
+  UI.addCard = function (de, en, ex, tr, extra) {
+    extra = extra || {};
     const m = de.match(/^(der|die|das)\s+(.+)$/i);
-    const c = { id: U.uid(), de: m ? m[2] : de, art: m ? m[1].toLowerCase() : "", pl: "", en: en, tr: tr || "", ex: ex || "", own: true, src: "text", box: 0 };
-    const loc = UI.lookupLocal(c.de); if (loc) { c.pl = c.pl || loc.pl || ""; c.art = c.art || loc.art || ""; c.tr = c.tr || loc.tr || ""; c.en = c.en || loc.en; }
+    const c = { id: U.uid(), de: m ? m[2] : de, art: m ? m[1].toLowerCase() : "", pl: extra.pl || "", forms: extra.forms || "", en: en, tr: tr || "", ex: ex || "", own: true, src: "text", box: 0 };
+    const loc = UI.lookupLocal(c.de); if (loc) { c.pl = c.pl || loc.pl || ""; c.forms = c.forms || loc.forms || ""; c.art = c.art || loc.art || ""; c.tr = c.tr || loc.tr || ""; c.en = c.en || loc.en; }
     if (APP.D.cards.some(k => UI.norm(k.de) === UI.norm(c.de))) { APP.toast("„" + c.de + "“ ist schon in deinen Karten."); return; }
     APP.D.cards.push(c); APP.save(); APP.toast("„" + c.de + "“ zu deinen Karten hinzugefügt. 🌱");
   };
@@ -231,21 +232,22 @@
      Only the selected word/hint text is sent; results are cached in localStorage. ---------- */
   const TKEY = "oifb1lernen.tr";
   let tcache = {}; try { tcache = JSON.parse(localStorage.getItem(TKEY) || "{}"); } catch (e) { }
-  UI.translate = async function (text, lang) {
-    const k = lang + "|" + text; if (tcache[k]) return tcache[k];
-    const r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text.slice(0, 480)) + "&langpair=de|" + lang);
+  UI.translateFrom = async function (text, from, to) {
+    const k = from + to + "|" + text; if (tcache[k]) return tcache[k];
+    const r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text.slice(0, 480)) + "&langpair=" + from + "|" + to);
     const j = await r.json(); let t = j && j.responseData && j.responseData.translatedText || "";
-    if (/MYMEMORY WARNING|INVALID/i.test(t)) t = "";
+    if (/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(t)) t = "";
     if (t) { tcache[k] = t; try { localStorage.setItem(TKEY, JSON.stringify(tcache)); } catch (e) { } }
     return t;
   };
+  UI.translate = (text, lang) => UI.translateFrom(text, "de", lang);
   UI.lookupLocal = function (w) {
     const n = UI.norm(w).replace(/^(der|die|das) /, "");
-    const tr = APP.DATA.vocabTR || {};
+    const tr = APP.DATA.vocabTR || {}, fm = APP.DATA.vocabForms || {};
     const c = (APP.D.cards || []).find(x => UI.norm(x.de) === n);
-    if (c) return { de: (c.art ? c.art + " " : "") + c.de, en: c.en, tr: c.tr || tr[c.de] || "", ex: c.ex, art: c.art, pl: c.pl, have: true };
+    if (c) return { de: c.de, en: c.en, tr: c.tr || tr[c.de] || "", ex: c.ex, art: c.art, pl: c.pl, forms: c.forms || fm[c.de] || "", have: true };
     const p = (APP.DATA.vocab || []).find(x => UI.norm(x.de) === n || UI.norm(x.pl) === n);
-    if (p) return { de: (p.art ? p.art + " " : "") + p.de, en: p.en, tr: tr[p.de] || "", ex: p.ex, art: p.art, pl: p.pl };
+    if (p) return { de: p.de, en: p.en, tr: tr[p.de] || "", ex: p.ex, art: p.art, pl: p.pl, forms: fm[p.de] || "" };
     return null;
   };
   let pop = null;
@@ -254,27 +256,54 @@
     closePop();
     word = word.trim().replace(/^[„"'(]+|[.,;:!?“"')]+$/g, ""); if (!word) return;
     pop = document.createElement("div"); pop.className = "wpop";
-    pop.style.left = Math.min(x, innerWidth - 300) + "px"; pop.style.top = Math.min(y + 8, innerHeight - 200) + "px";
+    pop.style.left = Math.max(8, Math.min(x, innerWidth - 360)) + "px"; pop.style.top = Math.max(8, Math.min(y + 8, innerHeight - 420)) + "px";
     document.body.appendChild(pop);
-    const loc = UI.lookupLocal(word);
-    const info = loc || { de: word, en: presetEn || "…", tr: "…" };
+    const me = pop, loc = UI.lookupLocal(word);
+    const st = { loading: true, r: null, sent: { tr: "", en: "" } };
     const paint = () => {
-      if (!pop) return;
-      pop.innerHTML = '<div class="row"><b>' + U.esc(info.de) + "</b>" + UI.sayBtn(info.de) + '<span class="spacer"></span><button class="ghost" data-x>✕</button></div>' +
-        '<div>🇬🇧 ' + U.esc(info.en || "—") + '</div><div>🇹🇷 ' + U.esc(info.tr || "—") + "</div>" + (info.pl ? '<div class="dim small">Plural: ' + U.esc(info.pl) + "</div>" : "") +
-        '<div class="row" style="margin-top:8px">' + (info.have ? '<span class="dim small">✓ schon in deinen Karten</span>' : '<button class="b primary" data-save>＋ Als Karte speichern</button>') + "</div>" +
-        (loc ? "" : '<div class="dim small" style="margin-top:4px">Online-Übersetzung, kann ungenau sein.</div>');
-      const s = $("[data-save]", pop); if (s) s.addEventListener("click", () => { UI.addCard(info.de, info.en, sentence || info.ex || "", info.tr); closePop(); });
-      $("[data-x]", pop).addEventListener("click", closePop);
+      if (pop !== me) return;
+      const r = st.r || {}, lemma = (loc && loc.de) || r.lemma || word, art = (loc && loc.art) || r.art || "", pl = (loc && loc.pl) || r.pl || "";
+      const formsC = (loc && loc.forms) || (r.prt && r.pp ? r.prt + " · " + (r.aux ? r.aux + " " : "") + r.pp : "");   /* compact: verschob · hat verschoben */
+      const forms = formsC ? formsC.replace(/^(.*?) · (.*)$/, "Präteritum: $1 · Perfekt: $2") : "";
+      const enList = (r.en || []).slice(0, 5), trD = r.trDict || [];
+      const enDefault = (loc && loc.en) || presetEn || enList.slice(0, 2).map(s => s.replace(/\(.*?\)/g, "").trim()).join("; ");
+      const trTerms = trD.concat(r.trMT ? [r.trMT] : []).join(";").split(/[;,]/).map(x => x.trim()).filter((x, i, a) => x && a.indexOf(x) === i);
+      const trDefault = (loc && loc.tr) || trTerms.slice(0, 6).join(", ");
+      const keepEn = $("#wpEn", me), keepTr = $("#wpTr", me);
+      const enVal = keepEn && keepEn.dataset.touched ? keepEn.value : enDefault, trVal = keepTr && keepTr.dataset.touched ? keepTr.value : trDefault;
+      me.innerHTML = '<div class="row"><b style="font-size:1.1em">' + U.esc((art ? art + " " : "") + lemma) + "</b>" + UI.sayBtn((art ? art + " " : "") + lemma) + '<span class="spacer"></span><button class="ghost" data-x>✕</button></div>' +
+        (r.base && !loc ? '<div class="dim small">„' + U.esc(word) + '“ → Grundform: <b>' + U.esc(r.base) + "</b></div>" : "") +
+        (pl ? '<div class="small">Plural: ' + U.esc(pl) + "</div>" : "") +
+        (forms ? '<div class="small"><b>' + U.esc(forms) + "</b></div>" : "") +
+        (enList.length ? '<div class="small" style="margin-top:6px">🇬🇧 <b>Bedeutungen</b><ol style="margin:2px 0;padding-left:20px">' + enList.map(s => "<li>" + U.esc(s) + "</li>").join("") + "</ol></div>" : "") +
+        (trD.length ? '<div class="small">🇹🇷 <b>Sözlük</b> (Wiktionary): ' + U.esc(trD.join("; ")) + "</div>" : "") +
+        (r.trMT ? '<div class="small">🇹🇷 <b>makine çevirisi</b>: ' + U.esc(r.trMT) + "</div>" : "") +
+        (st.sent.tr || st.sent.en ? '<div class="small" style="margin-top:6px;border-top:1px dashed var(--line);padding-top:4px"><b>Im Satz:</b> <i>' + U.esc(sentence) + "</i>" + (st.sent.tr ? "<br>🇹🇷 " + U.esc(st.sent.tr) : "") + (st.sent.en ? "<br>🇬🇧 " + U.esc(st.sent.en) : "") + "</div>" : "") +
+        (st.loading ? '<div class="dim small" style="margin:6px 0">Suche im Wörterbuch …</div>' : (!loc && r && !r.found ? '<div class="dim small" style="margin:6px 0">Im Wörterbuch nicht gefunden.</div>' : "")) +
+        (loc && loc.have ? '<div class="dim small" style="margin-top:8px">✓ schon in deinen Karten</div>' :
+          '<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:8px"><div class="dim small">Für die Karte (du kannst es ändern):</div>' +
+          '<div class="row" style="margin-top:4px">🇬🇧 <input type="text" id="wpEn" value="' + U.esc(enVal) + '" style="flex:1"></div>' +
+          '<div class="row" style="margin-top:4px">🇹🇷 <input type="text" id="wpTr" value="' + U.esc(trVal) + '" style="flex:1"></div>' +
+          '<div class="row" style="margin-top:6px"><button class="b primary" data-save>＋ Als Karte speichern</button></div></div>') +
+        '<div class="dim" style="font-size:11px;margin-top:6px">Quellen: ' + (loc ? "App-Wortschatz, " : "") + 'Wiktionary (CC BY-SA)' + (r.trMT || st.sent.tr ? ", MyMemory (maschinell)" : "") + "</div>";
+      ["#wpEn", "#wpTr"].forEach(id => { const i = $(id, me); if (i) i.addEventListener("input", () => { i.dataset.touched = 1; }); });
+      if (keepEn && keepEn.dataset.touched && $("#wpEn", me)) $("#wpEn", me).dataset.touched = 1;
+      if (keepTr && keepTr.dataset.touched && $("#wpTr", me)) $("#wpTr", me).dataset.touched = 1;
+      const s = $("[data-save]", me);
+      if (s) s.addEventListener("click", () => {
+        UI.addCard((art ? art + " " : "") + lemma, $("#wpEn", me).value.trim(), sentence || (loc && loc.ex) || "", $("#wpTr", me).value.trim(), { pl, forms: formsC });
+        closePop();
+      });
+      $("[data-x]", me).addEventListener("click", closePop);
     };
     paint();
-    if (!loc || !loc.tr || !loc.en) {
-      try {
-        const [en, tr] = await Promise.all([info.en && info.en !== "…" ? info.en : UI.translate(word, "en"), info.tr && info.tr !== "…" ? info.tr : UI.translate(word, "tr")]);
-        info.en = en || info.en; info.tr = tr || info.tr; if (info.en === "…") info.en = "(keine Übersetzung gefunden)"; if (info.tr === "…") info.tr = "(çeviri bulunamadı)";
-      } catch (e) { if (info.en === "…") info.en = "(offline — keine Übersetzung)"; if (info.tr === "…") info.tr = "(çevrimdışı)"; }
-      paint();
+    const jobs = [];
+    if (APP.LOOK) jobs.push(APP.LOOK.lookup(word).then(r => { st.r = r; }).catch(() => { }));
+    if (sentence && sentence.split(" ").length > 2) {
+      jobs.push(UI.translateFrom(sentence, "de", "tr").then(t => { st.sent.tr = t; paint(); }).catch(() => { }));
+      jobs.push(UI.translateFrom(sentence, "de", "en").then(t => { st.sent.en = t; paint(); }).catch(() => { }));
     }
+    await Promise.all(jobs); st.loading = false; paint();
   };
   /* right-click on a highlighted word anywhere in the app */
   document.addEventListener("contextmenu", e => {
