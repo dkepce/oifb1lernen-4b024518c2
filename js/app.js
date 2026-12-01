@@ -49,11 +49,25 @@
       '<div class="card soft"><h3>Willkommen 🌿</h3><p>Hier übst du in deinem eigenen Tempo für die <b>ÖIF Integrationsprüfung B1</b>. Es gibt keine Termine und keinen Druck. Such dir einfach aus, worauf du heute Lust hast — auch 15 Minuten helfen.</p>' +
       '<p class="dim small">Here you practise at your own pace. No dates, no pressure — pick whatever feels good today.</p>' +
       (n ? '<p class="small">Du hast schon <b>' + n + "</b> Übungen richtig gelöst. 🌸</p>" : "") + "</div>" +
+      saveCard() +
       '<h3>Bereiche</h3><div class="grid">' + tiles + "</div>" +
       '<h3>Was bei der Prüfung zählt</h3><div class="card"><p>Für <b>B1 gesamt</b> brauchst du:</p><ul><li><b>Sprechen</b> auf B1-Niveau, <b>und</b></li><li><b>Hören &amp; Lesen</b> <i>oder</i> <b>Schreiben</b> auf B1-Niveau.</li></ul>' +
       '<p class="dim small">Dazu kommt der Teil <b>Werte- und Orientierungswissen</b>. Deine Stärken (Hören, Lesen, Aussprache) zählen also schon viel! Schreiben ist dein Sicherheitsnetz.</p></div>' +
       '<h3>Ein ruhiger Gedanke</h3><div class="card">' + U.esc(UI.pick(CALM, 1)[0]) + "</div></div>";
   }
+  function saveCard() {
+    const F = APP.file;
+    if (F.dir && F.state === "ok") return '<div class="card small">💾 Dein Fortschritt wird automatisch in <b>' + U.esc(F.name) + '/OIF_B1_Lernen.b1l</b> gespeichert.</div>';
+    if (F.dir) return '<div class="card soft small">💾 Der Ordner <b>' + U.esc(F.name) + '</b> muss wieder verbunden werden. <button class="b primary" data-file="reconnect">Wieder verbinden</button></div>';
+    return '<div class="card soft small"><b>💾 Wo wird gespeichert?</b><br>Im Moment nur in diesem Browser. Wie bei Hedgehog kannst du einen <b>Ordner wählen</b> (z. B. in iCloud oder Google Drive) — dann wird alles automatisch in die Datei <b>OIF_B1_Lernen.b1l</b> gespeichert.' +
+      '<div class="row" style="margin-top:8px">' + (F.ok ? '<button class="b primary" data-file="choose">📁 Ordner wählen</button>' : '<span class="dim">Ordner-Speichern ist in diesem Browser ausgeschaltet (Brave: <code>brave://flags/#file-system-access-api</code> → Enabled, dann neu starten).</span>') +
+      '<button class="b" data-file="backup">⬇ Backup herunterladen</button></div></div>';
+  }
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-file]"); if (!b) return;
+    if (b.dataset.file === "choose") await APP.chooseFolder(); else if (b.dataset.file === "reconnect") await APP.reconnect(); else APP.downloadBackup();
+    if (APP.ui.view === "home") APP.render();
+  });
   const CALM = [
     "Fehler sind beim Lernen ganz normal. Jeder Fehler zeigt dir, was du als Nächstes übst.",
     "Atme vor einer Übung dreimal ruhig ein und aus. Dein Kopf denkt dann klarer.",
@@ -92,7 +106,8 @@
       ok: ["Gespeichert in " + F.name + "/", ""], saving: ["Speichert…", ""],
       needs: ["Klicken: " + F.name + "/ wieder verbinden", "warn"], error: ["Speichern ging nicht: " + (F.msg || "Fehler"), "err"]
     };
-    const m = map[F.state] || map.local; b.textContent = m[0]; b.className = "pill " + m[1];
+    const m = map[F.state] || map.local; b.textContent = "💾 " + m[0]; b.className = "pill " + m[1];
+    if (APP.ui.view === "home" && APP.sections && $("#stage") && APP._started) { const sc = $("#stage .wrap > .card:nth-child(2)"); if (sc && /Fortschritt|gespeichert|Ordner/.test(sc.textContent)) sc.outerHTML = saveCard(); }
     const info = $("#fileInfo"); if (info) info.textContent = F.dir ? "Alles wird automatisch in " + F.name + "/OIF_B1_Lernen.b1l gespeichert." : "Im Moment sind deine Karten und Notizen nur in diesem Browser. Wenn du einen Ordner wählst (z. B. in Google Drive oder iCloud), speichert die App alles in eine Datei dort — als Sicherung und für einen zweiten Computer.";
   };
 
@@ -114,6 +129,6 @@
     $("#btnSettings").addEventListener("click", () => { settings(); ds.showModal(); });
     $("#btnCloseSettings").addEventListener("click", () => ds.close());
     document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); APP.save(); APP.writeFileNow(); } });
-    APP.render();
+    APP.render(); APP._started = true;
   };
 })(window.APP);

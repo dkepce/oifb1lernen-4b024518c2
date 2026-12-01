@@ -180,20 +180,30 @@
     const other = vs.filter(v => v !== (pref || vs[0]));
     return other[0] || pref || vs[0];
   }
-  UI.canSpeak = () => !!synth;
-  UI.stop = () => { if (synth) synth.cancel(); };
+  UI.canSpeak = () => !!synth || !!(APP.DATA && APP.DATA.audioKeys);
+  /* pre-recorded MP3s (audio/<key>.mp3, list in data/audio_index.js); key = hash of the spoken lines */
+  UI.audioKey = lines => { const s = lines.map(l => (l.s || "A") + ":" + l.t).join("|"); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(16); };
+  UI.playMp3 = function (lines, onEnd) {
+    const keys = APP.DATA && APP.DATA.audioKeys; if (!keys) return false;
+    const k = UI.audioKey(lines); if (!keys.has(k)) return false;
+    UI.stop(); const a = new Audio("audio/" + k + ".mp3"); a.playbackRate = Math.max(0.7, Math.min(1.2, (APP.S.rate || 0.9) / 0.9));
+    if (onEnd) a.onended = onEnd; a.play().catch(() => APP.toast("Audio konnte nicht abgespielt werden.")); UI._audio = a; return true;
+  };
+  UI.stop = () => { if (synth) synth.cancel(); if (UI._audio) { UI._audio.pause(); UI._audio = null; } };
   /* lines: string or [{s:"A"|"B"|"N", t:"..."}]; speakers A/N use voice 1, B uses voice 2 (or a different pitch) */
   UI.say = function (lines, onEnd) {
-    if (!synth) { APP.toast("Dein Browser kann leider nicht vorlesen."); return; }
-    synth.cancel();
     if (typeof lines === "string") lines = [{ s: "A", t: lines }];
-    lines.forEach((l, i) => {
+    if (UI.playMp3 && UI.playMp3(lines, onEnd)) return;          /* pre-recorded audio if it exists */
+    if (!synth) { APP.toast("Dein Browser kann leider nicht vorlesen."); return; }
+    if (!UI.voices().length) { APP.toast("Keine deutsche Stimme auf diesem Computer gefunden. Mac: Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte → Systemstimme → Deutsch (Anna) laden. Windows: Einstellungen → Zeit und Sprache → Sprache → Deutsch → Sprachausgabe."); return; }
+    synth.cancel();
+    setTimeout(() => lines.forEach((l, i) => {
       const u = new SpeechSynthesisUtterance(l.t.replace(/^[A-ZÄÖÜa-zäöü .]+:\s/, ""));
       const v = voice(l.s === "B" ? 2 : 1); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "de-DE";
       u.rate = APP.S.rate || 0.9; u.pitch = l.s === "B" && voice(2) === voice(1) ? 1.25 : 1;
       if (i === lines.length - 1 && onEnd) u.onend = onEnd;
       synth.speak(u);
-    });
+    }), 120);   /* Chrome/Brave drop an utterance spoken right after cancel() */
   };
   UI.sayBtn = text => '<button type="button" class="say" data-say="' + U.esc(text) + '" title="Vorlesen">🔊</button>';
   document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) UI.say(b.dataset.say); });
