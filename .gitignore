@@ -1,2 +1,4 @@
 *.b1l
 .claude/
+tools/texts.json
+__pycache__/
