@@ -21,6 +21,20 @@ APP.DATA.grammarTR = {
   passiv: "Edilgen çatı: werden + Partizip II (Der Müll wird abgeholt = çöp alınır). Geçmiş: wurde. Sınavda özellikle okuma metinlerinde tanıman yeterli.",
   vpraep: "Birçok fiilin sabit edatı vardır, birlikte öğren: warten auf, denken an, Angst haben vor, sich beschweren über. Şey için soru: wo(r)+edat (Worauf?), cevap: da(r)+edat (darauf).",
   temp: "als = geçmişte tek sefer; wenn = her seferinde veya gelecek; bevor = -meden önce; nachdem = -dikten sonra; während = -irken; bis = -e kadar; seit(dem) = -den beri. Hepsinde fiil sonda.",
+  doppel: "je + karşılaştırma (fiil sonda), desto + karşılaştırma + hemen fiil: Je mehr ich übe, desto besser spreche ich (ne kadar çok… o kadar…). entweder…oder = ya…ya; sowohl…als auch = hem…hem; weder…noch = ne…ne; nicht nur…sondern auch = sadece…değil, aynı zamanda; zwar…aber = gerçi…ama.",
+  gen: "Genitiv sahipliği gösterir (des/der; eril ve nötr isimler -s/-es alır). Günlük konuşmada von + Dativ de doğru. Önemli Genitiv edatları: wegen (yüzünden), trotz (rağmen), während (sırasında), statt (yerine), innerhalb (içinde).",
+  plusq: "Plusquamperfekt = hatte/war + Partizip II. Geçmişteki başka bir olaydan DAHA ÖNCE olanı anlatır, çoğu zaman nachdem ile: Nachdem ich gegessen hatte, bin ich gegangen.",
+  praet2: "Gazete, hikâye ve mektuplarda Präteritum sık geçer; çoğunlukla tanıman yeterli. Düzenli: kök + -te (sagte). Düzensiz: ünlü değişir, ich/er eksiz (ging, kam, sah, fuhr, nahm, fand).",
+  futur: "Gelecek için genelde şimdiki zaman + zaman ifadesi yeter: Morgen fahre ich. Futur I (werden + mastar) söz, plan ve tahmin için: Er wird wohl krank sein (herhalde hastadır). Tek başına werden = olmak (Sie wird Ärztin).",
+  lassen: "lassen + mastar = bir işi başkasına yaptırmak (Ich lasse das Auto reparieren) veya izin vermek. Modal fiiller, lassen, gehen, kommen, bleiben, hören, sehen'den sonra zu kullanılmaz: Ich gehe einkaufen.",
+  poss: "İyelik: mein, dein, sein (onun – erkek), ihr (onun – kadın / onların), unser, euer, Ihr (siz). Ekleri ein/kein gibidir: mit meinem Bruder, mit meiner Schwester. Zamirler: mich/mir, dich/dir, ihn/ihm, sie/ihr, uns, euch, sie/ihnen.",
+  indef: "man = genel olarak insanlar (Hier darf man nicht rauchen). jemand = biri, niemand = hiç kimse, etwas = bir şey, nichts = hiçbir şey. einer/keiner bir ismin yerine geçer: Ich habe einen / keinen. welche = biraz, birkaç (çoğul).",
+  mittel: "Cümle ortasında sıra: zaman – sebep – tarz – yer (te-ka-mo-lo): Ich fahre morgen mit dem Zug nach Linz. İki isim nesne: önce Dativ (kişi), sonra Akkusativ (şey). Akkusativ zamiri ise öne geçer: Ich gebe ihn dem Kind.",
+  wechselv: "Hareket (nereye?, Akkusativ, düzenli): legen (yatırmak), stellen (dikmek), setzen (oturtmak), hängen (asmak). Konum (nerede?, Dativ, düzensiz): liegen (yatıyor), stehen (duruyor), sitzen (oturuyor), hängen (asılı).",
+  nvv: "Resmi dilde sabit isim–fiil kalıpları çok sık: eine Entscheidung treffen (karar vermek), einen Antrag stellen (başvuruda bulunmak), Bescheid geben (haber vermek), zur Verfügung stehen (hazır olmak), eine Rolle spielen (önemli olmak). Bütün olarak öğren.",
+  ndekl: "Bazı eril isimler yalın hâl dışında -(e)n alır: der Kollege → den/dem Kollegen, der Herr → Herrn, der Mensch → Menschen, der Student → Studenten, der Nachbar → Nachbarn.",
+  wort: "Kelime türetme: fiil + -ung = dişil isim (die Wohnung); sıfat + -heit/-keit = dişil isim (die Möglichkeit); -lich/-ig/-isch sıfat yapar; -bar = yapılabilir (trinkbar); un- = zıt anlam; -los = -sız (kostenlos). Birleşik isimlerde artikeli son kelime belirler.",
+  datum: "Tarih: der dritte Mai / am dritten Mai, vom 2. bis 9. Juli; yıldan önce 'in' kullanılmaz (2015 veya im Jahr 2015). vor = önce, seit = -den beri, in = sonra (gelecek), ab = -den itibaren, bis = -e kadar. Avusturya: Jänner (Ocak), heuer (bu yıl).",
   neg: "kein: artikelsiz veya 'ein'li isimleri olumsuz yapar (Ich habe keine Zeit). nicht: geri kalan her şey — fiil, sıfat, der/die/das'lı isim. nicht genelde sonda ya da olumsuzlanan kelimenin önünde durur."
 };
 APP.DATA.tipsTR = {

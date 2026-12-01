@@ -3,7 +3,7 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, "..");
 const ctx = { window: {}, console }; ctx.window = ctx; vm.createContext(ctx);
-["vocab", "vocab_tr", "tr_help", "grammar", "grammar2", "reading", "listening", "speaking", "writing", "werte", "tests"]
+["vocab", "vocab_tr", "tr_help", "grammar", "grammar2", "grammar3", "reading", "listening", "speaking", "writing", "werte", "tests"]
   .forEach(f => vm.runInContext(fs.readFileSync(path.join(root, "data", f + ".js"), "utf8"), ctx));
 const D = ctx.APP.DATA;
 const key = lines => { const s = lines.map(l => (l.s || "A") + ":" + l.t).join("|"); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(16); };
