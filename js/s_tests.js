@@ -133,12 +133,31 @@
 
   APP.section("videos", {
     title: "Videos", icon: "▶️", blurb: "Tipps für die ÖIF B1 Prüfung (YouTube-Playlist)",
-    render(st) {
+    render(st, sub) {
       const list = "PLZ8gXM3pJH0uU-KHLh1-eemHS-Y2by0ZM";
-      st.innerHTML = '<div class="wrap"><div class="card soft small"><b>Tipps für die ÖIF B1 Integrationsprüfung</b> — eine Playlist der CIB Sprachschule mit Videos zu allen Teilen (Hören, Lesen, Schreiben, Sprechen, Werte). Mit dem ☰-Symbol im Video wählst du die einzelnen Videos aus.</div>' +
-        '<div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000"><iframe style="position:absolute;inset:0;width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/videoseries?list=' + list + '" title="Tipps für die ÖIF B1 Prüfung" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' +
-        '<p class="small"><a target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=' + list + '">Playlist auf YouTube öffnen ↗</a></p>' +
-        '<p class="dim small">Tipp: Wörter, die du in den Videos hörst, kannst du unter „Wortschatz“ als eigene Karte speichern.</p></div>';
+      /* CIB Sprachschule playlist, sorted into exam order (the playlist itself starts with Teil 5) */
+      const V = [
+        ["chijSAym7Kg", "Teil 1 · Allgemeine Informationen", "5:19"],
+        ["6IfI7oMPmVA", "Teil 2 · Hören", "3:59"],
+        ["zOD89xasZNE", "Teil 3 · Lesen", ""],
+        ["sSnshd3QCkg", "Teil 4 · Schreiben", "3:31"],
+        ["ER6wCwfGZPk", "Teil 5 · Sprechen", "5:13"],
+        ["QHYoBPY4ySI", "Teil 6 · Sprechen: Planungsgespräch", "4:06"],
+        ["7ooqATZvrsY", "Teil 7 · Werte & Orientierungswissen", "2:50"],
+        ["UIqYUyiI4_4", "Mündlich Teil 1 · Sich vorstellen", ""],
+        ["qYwmgXgnCjk", "Mündlich Teil 2 · Bildbeschreibung & eigene Erfahrungen", ""],
+        ["KV_1m1v3YOQ", "Mündlich Teil 3 · Planungsgespräch", ""]
+      ];
+      const cur = V.find(v => v[0] === sub.vid) || V[0], i = V.indexOf(cur);
+      APP.D.done["vid." + cur[0]] = 1; APP.saveSoon();
+      st.innerHTML = '<div class="wrap"><div class="card soft small"><b>Tipps für die ÖIF B1 Integrationsprüfung</b> — Videos der CIB Sprachschule zu allen Teilen, hier in der Reihenfolge der Prüfung.</div>' +
+        "<h3>" + (i + 1) + " / " + V.length + " · " + U.esc(cur[1]) + "</h3>" +
+        '<div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000"><iframe style="position:absolute;inset:0;width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/' + cur[0] + '?rel=0" title="' + U.esc(cur[1]) + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' +
+        '<div class="row" style="margin:10px 0"><button class="b" data-vid="' + (V[i - 1] || [""])[0] + '"' + (i ? "" : " disabled") + '>← Vorheriges</button><span class="spacer"></span><button class="b primary" data-vid="' + (V[i + 1] || [""])[0] + '"' + (i < V.length - 1 ? "" : " disabled") + ">Nächstes →</button></div>" +
+        '<div class="card" style="padding:6px">' + V.map((v, j) => '<button class="tile" data-vid="' + v[0] + '" style="display:flex;gap:10px;align-items:center;width:100%;margin:3px 0;' + (v === cur ? "background:color-mix(in srgb,var(--c) 35%,var(--card))" : "") + '">' +
+          '<img src="https://i.ytimg.com/vi/' + v[0] + '/mqdefault.jpg" alt="" style="width:96px;border-radius:6px" loading="lazy"><span style="flex:1"><b>' + (j + 1) + ". " + U.esc(v[1]) + "</b>" + (v[2] ? '<small>' + v[2] + "</small>" : "") + "</span>" + (APP.D.done["vid." + v[0]] ? '<span class="dim small">✓ gesehen</span>' : "") + "</button>").join("") + "</div>" +
+        '<p class="dim small">Wörter aus den Videos kannst du unter „Wortschatz“ als eigene Karte speichern. <a target="_blank" rel="noopener" href="https://www.youtube.com/playlist?list=' + list + '">Auf YouTube öffnen ↗</a></p></div>';
+      $$("[data-vid]").forEach(b => b.addEventListener("click", () => { if (b.dataset.vid) APP.sub({ vid: b.dataset.vid }); }));
     }
   });
 })(window.APP);
