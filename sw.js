@@ -2,7 +2,7 @@
    Add every new file to SHELL (the offline list). Bump CACHE only if you need to force-clear old files. */
 const CACHE = "oifb1lernen-v1";
 const SHELL = ["./", "./index.html", "./style.css", "./manifest.webmanifest",
-  "./js/util.js", "./js/store.js", "./data/vocab.js", "./data/vocab_tr.js", "./data/vocab_forms.js", "./data/tr_help.js", "./data/grammar.js", "./data/grammar2.js", "./data/grammar3.js", "./data/reading.js", "./data/listening.js", "./data/speaking.js", "./data/writing.js", "./data/werte.js", "./data/tests.js", "./data/audio_index.js", "./js/ui.js", "./js/lookup.js", "./js/app.js", "./js/s_hoeren.js", "./js/s_wortschatz.js", "./js/s_grammatik.js", "./js/s_sprechen.js", "./js/s_schreiben.js", "./js/s_tests.js", "./js/s_lernweg.js", "./js/init.js",
+  "./js/util.js", "./js/store.js", "./data/vocab.js", "./data/vocab_tr.js", "./data/vocab_forms.js", "./data/tr_help.js", "./data/grammar.js", "./data/grammar2.js", "./data/grammar3.js", "./data/reading.js", "./data/listening.js", "./data/speaking.js", "./data/writing.js", "./data/werte_b1.js", "./data/tests.js", "./data/audio_index.js", "./js/ui.js", "./js/lookup.js", "./js/app.js", "./js/s_hoeren.js", "./js/s_wortschatz.js", "./js/s_grammatik.js", "./js/s_sprechen.js", "./js/s_schreiben.js", "./js/s_tests.js", "./js/s_lernweg.js", "./js/init.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

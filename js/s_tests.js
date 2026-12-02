@@ -123,13 +123,61 @@
 
   APP.section("werte", {
     title: "Werte & Orientierung", icon: "🇦🇹", blurb: "Fragen zu Österreich, Demokratie und Zusammenleben",
-    render(st) {
-      st.innerHTML = '<div class="wrap"><div class="card soft small">Dieser Teil der Integrationsprüfung fragt Wissen über Österreich: Demokratie, Rechte, Geschichte, Alltag. Hier übst du mit eigenen Fragen. <b>Wichtig:</b> Lerne auch mit dem offiziellen Fragenkatalog des ÖIF — <a target="_blank" rel="noopener" href="' + APP.DATA.official.more[0][1] + '">PDF öffnen ↗</a>.</div>' +
-        '<div class="row" style="margin-bottom:8px"><button class="b" id="mix">🔀 Neu mischen</button><span class="dim small">' + APP.DATA.werte.length + " Fragen</span></div><div id=\"exs\"></div></div>";
-      UI.exercises($("#exs"), UI.shuffle(APP.DATA.werte), { key: "v" });
-      $("#mix").addEventListener("click", () => APP.render());
+    /* own questions in the 7 official topics (data/werte_b1.js) + links to the official ÖIF trainer */
+    render(st, sub) {
+      const TOP = APP.DATA.werteTopics, OFF = APP.DATA.werteOfficial, TRon = APP.S.hintsTR !== false;
+      const offLink = (id, label) => '<a class="b" target="_blank" rel="noopener" href="' + OFF.hvp + id + '">' + U.esc(label) + " ↗</a>";
+      if (sub.topic) {
+        const t = TOP.find(x => x.id === sub.topic); if (!t) { APP.sub(null); return; }
+        const tab = sub.tab || "learn";
+        st.innerHTML = '<div class="wrap">' + UI.backBtn("Alle Themen") + "<h3>" + U.esc(t.title) + "</h3>" + (TRon ? '<p class="dim small" style="margin-top:-6px">🇹🇷 ' + U.esc(t.tr) + "</p>" : "") +
+          '<div class="row" style="margin-bottom:12px"><button class="b' + (tab === "learn" ? " primary" : "") + '" data-tab="learn">📖 Lernen</button>' +
+          '<button class="b' + (tab === "ex" ? " primary" : "") + '" data-tab="ex">✏️ Üben (' + t.qs.length + ")</button>" + offLink(t.off, "Offizielle Übung (" + t.n + " Fragen)") + '</div><div id="wbody"></div></div>';
+        $$("[data-tab]").forEach(b => b.addEventListener("click", () => APP.sub({ topic: t.id, tab: b.dataset.tab })));
+        const body = $("#wbody");
+        if (tab === "learn") {
+          body.innerHTML = '<div class="card"><ul class="wlearn">' + t.learn.map(l => "<li>" + UI.md(l[0]) + (TRon ? '<span class="tr">🇹🇷 ' + U.esc(l[1]) + "</span>" : "") + "</li>").join("") + "</ul></div>" +
+            '<button class="b primary" data-tab2>Jetzt üben →</button>';
+          $("[data-tab2]").addEventListener("click", () => APP.sub({ topic: t.id, tab: "ex" }));
+        } else {
+          body.innerHTML = '<div class="row" style="margin-bottom:8px"><button class="b" id="mix">🔀 Neu mischen</button></div><div id="exs"></div>';
+          const run = () => UI.exercises($("#exs"), UI.shuffle(werteItems(t)), { key: "v." + t.id });
+          run(); $("#mix").addEventListener("click", run);
+        }
+        return;
+      }
+      if (sub.test) {
+        const all = TOP.flatMap(werteItems);
+        st.innerHTML = '<div class="wrap">' + UI.backBtn("Alle Themen") + "<h3>Modelltest: 18 Fragen</h3>" +
+          '<p class="dim small">Wie in der Prüfung: 18 Fragen aus allen Themen, 40 Minuten. Der Countdown oben rechts ist freiwillig.</p><div id="exs"></div></div>';
+        UI.exercises($("#exs"), UI.pick(all, 18), { key: "v" });
+        UI.showTimer(true, 40);
+        return;
+      }
+      const tiles = TOP.map(t => ({ id: t.id, title: t.title, sub: t.qs.length + " Fragen" + (TRon ? " · " + t.tr : ""), done: UI.countDone("v." + t.id + ".") ? "✓ " + UI.countDone("v." + t.id + ".") : "" }));
+      st.innerHTML = '<div class="wrap"><div class="card soft small"><b>So ist dieser Prüfungsteil:</b> 18 Fragen in 40 Minuten — Aussagen mit <b>richtig / falsch</b> und Fragen mit <b>einer</b> richtigen Antwort. Themen: Österreich allgemein, Sprache & Bildung, Arbeit, Gesundheit, Wohnen, Rechtsstaat & Demokratie, Zusammenleben.' +
+        (TRon ? '<br><span class="dim">🇹🇷 Sınavın bu bölümü: 40 dakikada 18 soru — doğru/yanlış ve çoktan seçmeli. Her konuyu önce „Lernen“ ile oku, sonra „Üben“ ile çalış.</span>' : "") + "</div>" +
+        '<h3>Lernen & Üben (eigene Fragen)</h3>' + UI.tiles(tiles, "data-wt") +
+        '<div class="row" style="margin:12px 0"><button class="b primary" id="wtest">📝 Modelltest: 18 gemischte Fragen</button></div>' +
+        '<h3>Offizielles Material vom ÖIF</h3><div class="card small"><p style="margin-top:0">Die <b>echten Übungsfragen</b> sind auf der ÖIF-Lernplattform (kostenlos, online). Mach dort zum Schluss jedes Thema und die zwei Modelltests:</p>' +
+        '<div class="row" style="flex-wrap:wrap">' + TOP.map(t => offLink(t.off, t.title.replace(/^Orientierung: /, "") + " (" + t.n + ")")).join("") + "</div>" +
+        '<div class="row" style="flex-wrap:wrap;margin-top:8px">' + OFF.tests.map(x => offLink(x[1], x[0] + " (18 Fragen)")).join("") + "</div>" +
+        '<p>📄 <a target="_blank" rel="noopener" href="' + OFF.catalogue + '">Fragenkataloge (PDF) ↗</a> · 🔤 <a target="_blank" rel="noopener" href="' + OFF.glossary + '">Glossar in 30 Sprachen, auch Türkisch ↗</a></p></div></div>';
+      $$("[data-wt]").forEach(b => b.addEventListener("click", () => APP.sub({ topic: b.dataset.wt })));
+      $("#wtest").addEventListener("click", () => APP.sub({ test: 1 }));
     }
   });
+  /* "R|…|hint" / "F|…|hint" / "M|q|a;b;c|i|hint" → exercise items; MC options shuffled, ids stable per topic */
+  function werteItems(t) {
+    return t.qs.map((s, i) => {
+      const p = s.split("|"), id = t.id + "." + i;
+      if (p[0] === "M") {
+        const opts = p[2].split(";"), right = opts[+p[3]], o = UI.shuffle(opts);
+        return { t: "mc", q: p[1], o, a: o.indexOf(right), h: p[4], id };
+      }
+      return { t: "tf", q: p[1], a: p[0] === "R", h: p[2], id };
+    });
+  }
 
   APP.section("videos", {
     title: "Videos", icon: "▶️", blurb: "Tipps für die ÖIF B1 Prüfung (YouTube-Playlist)",
