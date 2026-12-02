@@ -74,7 +74,7 @@ APP.DATA.writing = [
   id: "w11", title: "Termin beim Amt verschieben", sub: "an eine Behörde · formell",
   task: "Sie haben einen Termin beim Magistrat, um einen Antrag abzugeben. An diesem Tag sind Sie krank. Sie schreiben eine E-Mail.",
   points: ["Welcher Termin (Datum, Uhrzeit, Grund)", "Warum Sie nicht kommen können", "Bitte um neuen Termin", "Frage zu den Unterlagen"],
-  model: "Sehr geehrte Damen und Herren,\n\nich habe am Dienstag, dem 12. Mai, um 9.30 Uhr einen Termin bei [[Ihnen]], um meinen Antrag auf Familienbeihilfe {{abzugeben}}.\nLeider [[bin]] ich krank und habe eine Krankmeldung von meiner Ärztin. Ich kann den Termin {{deshalb}} nicht [[wahrnehmen]].\nKönnten Sie mir bitte einen neuen Termin [[geben]]? Am besten passt es mir in der übernächsten Woche, {{am}} liebsten am Vormittag.\nAußerdem möchte ich fragen, [[ob]] ich die Geburtsurkunde meines Kindes im Original mitbringen {{muss}} oder ob eine Kopie [[reicht]].\n\nMit freundlichen Grüßen\nZeynep Öztürk"
+  model: "Sehr geehrte Damen und Herren,\n\nich habe am Dienstag, dem 12. Mai, um 9.30 Uhr einen Termin bei [[Ihnen/dem Magistrat]], um meinen Antrag auf Familienbeihilfe {{abzugeben}}.\nLeider [[bin]] ich krank und habe eine Krankmeldung von meiner Ärztin. Ich kann den Termin {{deshalb}} nicht [[wahrnehmen/einhalten]].\nKönnten Sie mir bitte einen neuen Termin [[geben/vereinbaren/anbieten]]? Am besten passt es mir in der übernächsten Woche, {{am}} liebsten am Vormittag.\nAußerdem möchte ich fragen, [[ob]] ich die Geburtsurkunde meines Kindes im Original mitbringen {{muss}} oder ob eine Kopie [[reicht]].\n\nMit freundlichen Grüßen\nZeynep Öztürk"
 },
 {
   id: "w12", title: "Beschwerde: Hotel", sub: "an ein Hotel · formell",

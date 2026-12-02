@@ -74,6 +74,12 @@ textarea{width:100%;min-height:120px;resize:vertical;line-height:1.5}
 .gap.right{border-bottom-color:var(--ok);background:var(--okbg)}
 .gap.wrong{border-bottom-color:var(--no);background:var(--nobg)}
 .gaptext{line-height:2.1}
+.gapw{position:relative;white-space:nowrap}
+.gtip{border:0;background:none;cursor:pointer;padding:0 2px;font-size:.8em;opacity:.45;vertical-align:super}
+.gtip:hover,.gap.wrong+.gtip{opacity:1}
+.gtipbox{position:absolute;left:0;top:100%;z-index:5;width:max-content;max-width:min(280px,80vw);white-space:normal;line-height:1.4;background:var(--hint);border-radius:8px;padding:6px 10px;font-size:.85em;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.gtipbox .tr,.gtipbox .more{display:block;margin-top:4px;opacity:.85}
+.gtipbox .more{font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:6px;border:1px dashed var(--line);border-radius:8px;margin:6px 0}
 .chip{border:1px solid color-mix(in srgb,var(--c) 70%,var(--line));background:color-mix(in srgb,var(--c) 30%,var(--card));border-radius:999px;padding:3px 12px;cursor:pointer}
 .chip.used{opacity:.3;pointer-events:none}

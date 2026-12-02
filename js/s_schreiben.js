@@ -43,9 +43,9 @@
     if (lvl <= 2) {
       const q = lvl === 1 ? t.model.replace(/\{\{(.+?)\}\}/g, "$1") : t.model.replace(/\{\{(.+?)\}\}/g, "[[$1]]");
       const n = (q.match(/\[\[/g) || []).length;
-      body.innerHTML = '<p class="dim small">Fülle die ' + n + " Lücken. Tipp: Schau, wo das Verb steht, und lies den ganzen Satz.</p><div id=\"gx\"></div>" +
+      body.innerHTML = '<p class="dim small">Fülle die ' + n + " Lücken. Lies immer den ganzen Satz. Neben jeder Lücke hilft dir 💡 (zweimal tippen = Anfangsbuchstabe).</p><div id=\"gx\"></div>" +
         '<p class="dim small">Wenn alles richtig ist: weiter zu Stufe ' + (lvl + 1) + ".</p>";
-      UI.exercises($("#gx"), [{ t: "gap", q, h: "Lies den Satz bis zum Ende. Fehlt ein Verb, ein Verbinder (weil, deshalb, dass) oder ein kleines Wort (für, am, mit)?", id: "l" + lvl }], { key: "s." + t.id, checkAll: false });
+      UI.exercises($("#gx"), [{ t: "gap", q, autoTips: true, id: "l" + lvl }], { key: "s." + t.id, checkAll: false });
       UI.showTimer(true);
     } else if (lvl === 3) {
       body.innerHTML = '<p class="dim small">Hier stehen nur die Satzanfänge. Schreib den Brief zu Ende — du darfst eigene Ideen benutzen.</p>' + freeArea(t, 3, skeleton(t.model));

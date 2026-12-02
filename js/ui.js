@@ -2,7 +2,7 @@
    Exercise item formats (data files use these):
      {t:"mc",   q, o:[...], a:index, h:"hint", s:"short explanation shown after checking"}
      {t:"tf",   q, a:true|false, h, s}
-     {t:"gap",  q:"Ich bleibe zu Hause, [[weil]] ich krank [[bin]].", h, s}   typed gaps; [[a/b]] = several right answers
+     {t:"gap",  q:"Ich bleibe zu Hause, [[weil]] ich krank [[bin]].", h, s}   typed gaps; [[a/b]] = several right answers, [[a|tip]] = own tip for this gap
      {t:"order",w:"Am Montag gehe ich zum Arzt.", h, s}                      build the sentence from shuffled words
      {t:"open", q, m:"model answer", h}                                     free answer, she compares with a model
    Hints never give the answer; the solution only appears after she pressed "Prüfen" once. */
@@ -29,6 +29,46 @@
   UI.mark = (key, ok) => { if (!key) return; const D = APP.D.done; if (D[key] !== 1) D[key] = ok ? 1 : 0; APP.saveSoon(); };
   UI.countDone = prefix => Object.keys(APP.D.done).filter(k => k.startsWith(prefix) && APP.D.done[k] === 1).length;
 
+  /* ---------- per-gap tips ----------
+     [[answer/alt|tip]] gives a gap its own tip. Items with autoTips get a tip guessed from the answer's word type
+     (never the word itself; a second tap adds the first letter). */
+  const gapParts = m => { const [a, t] = m.slice(2, -2).split("|"); return { ans: a.split("/"), tip: t || "" }; };
+  const W = (list, de, tr) => ({ set: new Set(list.split(" ")), de, tr });
+  const KINDS = [
+    W("weil denn", "Ein Verbinder für einen **Grund** (warum?).", "Bir **neden** bağlacı (neden?)."),
+    W("deshalb darum deswegen daher", "Ein Verbinder für eine **Folge** — danach kommt sofort das Verb.", "Bir **sonuç** bağlacı — hemen ardından fiil gelir."),
+    W("ob", "Eine **indirekte Ja/Nein-Frage** beginnt hier („ich möchte fragen, …“).", "Burada **dolaylı evet/hayır sorusu** başlıyor."),
+    W("dass", "Ein Verbinder nach „sagen, denken, hoffen, wissen …“ — das Verb geht ans Ende.", "„söylemek, düşünmek, ummak …“ sonrası bağlaç — fiil sona gider."),
+    W("aber obwohl trotzdem sondern", "Ein Verbinder für einen **Gegensatz**.", "Bir **zıtlık** bağlacı."),
+    W("und oder", "Ein kleiner Verbinder, der zwei Teile verbindet.", "İki parçayı bağlayan küçük bir bağlaç."),
+    W("wenn als damit falls bevor nachdem während", "Ein Verbinder für **Zeit, Bedingung oder Ziel** — das Verb geht ans Ende.", "**Zaman, koşul veya amaç** bağlacı — fiil sona gider."),
+    W("wann wie was wo warum wer welche welcher welches woher wohin", "Ein **Fragewort** (W-Wort).", "Bir **soru kelimesi** (W-kelimesi)."),
+    W("am im um für mit bei beim zum zur von vom ab an auf in nach seit aus zu über vor bis ohne gegen durch unter", "Eine kleine **Präposition** (Zeit oder Ort?).", "Küçük bir **edat** (zaman mı, yer mi?)."),
+    W("der die das den dem des ein eine einen einem einer eines kein keine keinen keinem keiner", "Ein **Artikel** — welcher Fall (Kasus) passt hier?", "Bir **artikel** — burada hangi hâl (Kasus) uyar?"),
+    W("ihnen sie ich mir mich dich dir uns euch ihm ihr sich es er wir mein meine meinen meinem unser unsere ihre ihren", "Ein **Pronomen** — wer ist gemeint?", "Bir **zamir** — kim kastediliyor?"),
+    W("muss müssen kann können könnte könnten möchte möchten darf dürfen soll sollen will wollen sollte würde würden", "Ein **Modalverb** (müssen, können, möchten …) oder „würde“.", "Bir **modal fiil** (müssen, können, möchten …) veya „würde“."),
+    W("bin ist sind war waren bist habe hat haben hatte hatten hätte wäre wird werde", "Eine Form von **sein, haben oder werden**.", "**sein, haben veya werden** fiilinin bir hâli."),
+    W("sehr nicht noch schon auch immer oft gern gerne leider bitte hier dort jetzt", "Ein kleines **Adverb** (sehr, schon, leider …).", "Küçük bir **zarf** (sehr, schon, leider …)."),
+  ];
+  function autoTip(a) {
+    const w = a.trim(), lw = w.toLowerCase();
+    const k = KINDS.find(k => k.set.has(lw));
+    if (k) return { de: k.de, tr: k.tr };
+    if (w.includes(" ")) return { de: "Hier fehlen **mehrere Wörter**.", tr: "Burada **birden fazla kelime** eksik." };
+    if (/^[A-ZÄÖÜ]/.test(w)) return { de: "Ein **Nomen** (groß geschrieben). Welches Ding oder welche Person passt?", tr: "Bir **isim** (büyük harfle). Hangi şey veya kişi uyar?" };
+    if (/zu/.test(lw.slice(1, -2)) && /en$/.test(lw)) return { de: "Ein Verb im **Infinitiv mit „zu“** (z. B. an-zu-rufen) — nach „um …“ oder „ich bitte Sie, …“.", tr: "**„zu“lu mastar** (ör. an-zu-rufen) — „um …“ veya „ich bitte Sie, …“ sonrası." };
+    if (/^ge.+(t|en)$/.test(lw)) return { de: "Ein **Partizip II** (Perfekt: habe/bin … ge…t/en). Das Verb steht am Satzende.", tr: "Bir **Partizip II** (Perfekt: habe/bin … ge…t/en). Fiil cümle sonunda." };
+    if (/en$/.test(lw)) return { de: "Ein **Verb** — wahrscheinlich im Infinitiv am Satzende (nach Modalverb) oder in der wir/sie-Form.", tr: "Bir **fiil** — muhtemelen cümle sonunda mastar (modal fiilden sonra) ya da wir/sie hâli." };
+    return { de: "Ein **Verb, Adjektiv oder Adverb**. Fehlt dem Satz noch ein Verb? Sonst: wie ist etwas?", tr: "Bir **fiil, sıfat veya zarf**. Cümlede fiil eksik mi? Değilse: bir şey nasıl?" };
+  }
+  function gapTip(it, p) {
+    const t = p.tip ? { de: p.tip, tr: "" } : it.autoTips ? autoTip(p.ans[0]) : null;
+    if (!t) return "";
+    const TR = APP.S.hintsTR !== false && t.tr ? '<span class="tr">🇹🇷 ' + UI.md(t.tr) + "</span>" : "";
+    const first = it.autoTips ? '<span class="more" hidden>Beginnt mit „' + U.esc(p.ans[0].charAt(0)) + "…“ · " + p.ans[0].length + " Buchstaben</span>" : "";
+    return '<button type="button" class="gtip" title="Tipp für dieses Wort">💡</button><span class="gtipbox" hidden>' + UI.md(t.de) + TR + first + "</span>";
+  }
+
   /* ---------- the exercise engine ---------- */
   function itemHTML(it, n) {
     let body = "";
@@ -41,10 +81,11 @@
         '<label class="opt"><input type="radio" name="r' + n + '" value="0"><span>falsch</span></label></div>';
     } else if (it.t === "gap") {
       let g = 0;
-      body = '<div class="q gaptext">' + U.esc(it.q).replace(/\[\[(.+?)\]\]/g, (m, a) => {
-        const w = Math.max(70, Math.min(220, a.split("/")[0].length * 11 + 24));
-        return '<input class="gap" data-g="' + (g++) + '" style="width:' + w + 'px" autocomplete="off" spellcheck="false">';
-      }).replace(/\n/g, "<br>") + "</div>";
+      body = '<div class="q gaptext">' + it.q.split(/(\[\[.+?\]\])/).map(seg => {
+        if (!/^\[\[/.test(seg)) return U.esc(seg);
+        const p = gapParts(seg), w = Math.max(70, Math.min(220, p.ans[0].length * 11 + 24));
+        return '<span class="gapw"><input class="gap" data-g="' + (g++) + '" style="width:' + w + 'px" autocomplete="off" spellcheck="false">' + gapTip(it, p) + "</span>";
+      }).join("").replace(/\n/g, "<br>") + "</div>";
     } else if (it.t === "order") {
       const words = it.w.replace(/[.?!]$/, "").split(/\s+/);
       body = '<div class="q">' + (it.q ? UI.md(it.q) : "Bilde den Satz:") + '</div><div class="chips target"></div><div class="chips pool">' +
@@ -60,7 +101,7 @@
   function answerText(it) {
     if (it.t === "mc") return "abcdefghij"[it.a] + ". " + it.o[it.a];
     if (it.t === "tf") return it.a ? "richtig" : "falsch";
-    if (it.t === "gap") return (it.q.match(/\[\[(.+?)\]\]/g) || []).map(m => m.slice(2, -2).split("/")[0]).join(" · ");
+    if (it.t === "gap") return (it.q.match(/\[\[(.+?)\]\]/g) || []).map(m => gapParts(m).ans[0]).join(" · ");
     if (it.t === "order") return it.w;
     return it.m || "";
   }
@@ -73,7 +114,7 @@
       return r.value === want;
     }
     if (it.t === "gap") {
-      const answers = (it.q.match(/\[\[(.+?)\]\]/g) || []).map(m => m.slice(2, -2).split("/"));
+      const answers = (it.q.match(/\[\[(.+?)\]\]/g) || []).map(m => gapParts(m).ans);
       let all = true, any = false;
       $$("input.gap", el).forEach((inp, i) => {
         if (inp.value.trim()) any = true;
@@ -103,17 +144,24 @@
         target.addEventListener("click", e => { const c = e.target.closest(".chip"); if (!c) return; c._src.classList.remove("used"); c.remove(); ex.classList.remove("ok", "no"); });
       }
       if (it.t === "gap") $$("input.gap", ex).forEach(inp => inp.addEventListener("keydown", e => { if (e.key === "Enter") $(".chk", ex).click(); }));
+      /* per-gap 💡: first tap shows the tip, second tap adds the first letter, third closes */
+      $$(".gtip", ex).forEach(b => b.addEventListener("click", () => {
+        const box = b.nextElementSibling, more = $(".more", box);
+        if (box.hidden) { $$(".gtipbox", ex).forEach(x => x.hidden = true); box.hidden = false; }
+        else if (more && more.hidden) more.hidden = false;
+        else box.hidden = true;
+      }));
       $(".chk", ex).addEventListener("click", () => {
         const fb = $(".fb", ex), sol = $(".solbtn", ex);
         if (it.t === "open") { $(".solbox", ex).innerHTML = '<div class="sol"><b>Musterlösung:</b><br>' + UI.md(it.m || "") + "</div>"; UI.mark(key, true); return; }
         const r = check(it, ex);
         if (r === null) { fb.textContent = "Bitte zuerst antworten."; return; }
         ex.classList.toggle("ok", r); ex.classList.toggle("no", !r);
-        fb.innerHTML = r ? "✓ Richtig!" + (it.s ? " " + UI.md(it.s) : "") : "Noch nicht ganz. Schau dir den Tipp an oder versuch es nochmal.";
+        fb.innerHTML = r ? "✓ Richtig!" + (it.s ? " " + UI.md(it.s) : "") : ($(".gtip", ex) ? "Noch nicht ganz. Tippe auf 💡 neben einem roten Feld." : "Noch nicht ganz. Schau dir den Tipp an oder versuch es nochmal.");
         sol.hidden = r; ex._res = r; UI.mark(key, r);
       });
       $(".solbtn", ex).addEventListener("click", () => {
-        $(".solbox", ex).innerHTML = '<div class="sol"><b>Lösung:</b> ' + U.esc(answerText(it)) + (it.s ? "<br>" + UI.md(it.s) : "") + "</div>";
+        $(".solbox", ex).innerHTML = '<div class="sol"><b>Lösung:</b> ' + U.esc(answerText(it)) + (it.autoTips ? '<br><span class="dim small">Manchmal passt auch ein anderes Wort. Wenn deins anders ist, aber Sinn ergibt, frag jemanden — es kann trotzdem richtig sein.</span>' : "") + (it.s ? "<br>" + UI.md(it.s) : "") + "</div>";
       });
     });
     UI.wireHints(el);
