@@ -3,7 +3,8 @@
 (function (APP) {
   const U = APP.U, $ = U.$, $$ = U.$$, UI = APP.UI;
   const W = () => APP.DATA.writing || [];
-  const plainModel = m => m.replace(/\[\[(.+?)\]\]|\{\{(.+?)\}\}/g, (x, a, b) => a || b);
+  const plainModel = m => m.replace(/\[\[(.+?)\]\]|\{\{(.+?)\}\}/g, (x, a, b) => first(a || b));
+  const first = g => g.split("|")[0].split("/")[0];   // [[a/b|tip]] → a (the model's own word)
   const LEVELS = ["", "Stufe 1 · wenige Lücken", "Stufe 2 · viele Lücken", "Stufe 3 · nur Satzanfänge", "Stufe 4 · frei schreiben"];
 
   function skeleton(model) {
@@ -41,7 +42,7 @@
     $$("[data-lvl]").forEach(b => b.addEventListener("click", () => APP.sub({ w: t.id, lvl: +b.dataset.lvl })));
     const body = $("#wbody");
     if (lvl <= 2) {
-      const q = lvl === 1 ? t.model.replace(/\{\{(.+?)\}\}/g, "$1") : t.model.replace(/\{\{(.+?)\}\}/g, "[[$1]]");
+      const q = lvl === 1 ? t.model.replace(/\{\{(.+?)\}\}/g, (x, a) => first(a)) : t.model.replace(/\{\{(.+?)\}\}/g, "[[$1]]");
       const n = (q.match(/\[\[/g) || []).length;
       body.innerHTML = '<p class="dim small">Fülle die ' + n + " Lücken. Lies immer den ganzen Satz. Neben jeder Lücke hilft dir 💡 (zweimal tippen = Anfangsbuchstabe).</p><div id=\"gx\"></div>" +
         '<p class="dim small">Wenn alles richtig ist: weiter zu Stufe ' + (lvl + 1) + ".</p>";
