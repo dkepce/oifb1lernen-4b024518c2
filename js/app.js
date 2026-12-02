@@ -25,7 +25,7 @@
   }
 
   function nav() {
-    const items = [{ id: "home", title: "Start", icon: "🌿" }].concat(ORDER.filter(id => APP.sections[id]).map(id => Object.assign({ id }, APP.sections[id])));
+    const items = [{ id: "home", title: "Start", icon: "🌿" }].concat(APP.sections.lernweg ? [Object.assign({ id: "lernweg" }, APP.sections.lernweg)] : []).concat(ORDER.filter(id => APP.sections[id]).map(id => Object.assign({ id }, APP.sections[id])));
     $("#nav").innerHTML = items.map(s => '<button class="navbtn' + (APP.ui.view === s.id ? " on" : "") + '" data-go="' + s.id + '" style="--nc:' + APP.colorOf(s.id) + '"><span class="ic">' + s.icon + "</span>" + U.esc(s.title) + "</button>").join("");
   }
 
@@ -49,11 +49,18 @@
       '<div class="card soft"><h3>Willkommen 🌿</h3><p>Hier übst du in deinem eigenen Tempo für die <b>ÖIF Integrationsprüfung B1</b>. Es gibt keine Termine und keinen Druck. Such dir einfach aus, worauf du heute Lust hast — auch 15 Minuten helfen.</p>' +
       '<p class="dim small">Here you practise at your own pace. No dates, no pressure — pick whatever feels good today.</p>' +
       (n ? '<p class="small">Du hast schon <b>' + n + "</b> Übungen richtig gelöst. 🌸</p>" : "") + "</div>" +
+      nextCard() +
       saveCard() +
       '<h3>Bereiche</h3><div class="grid">' + tiles + "</div>" +
       '<h3>Was bei der Prüfung zählt</h3><div class="card"><p>Für <b>B1 gesamt</b> brauchst du:</p><ul><li><b>Sprechen</b> auf B1-Niveau, <b>und</b></li><li><b>Hören &amp; Lesen</b> <i>oder</i> <b>Schreiben</b> auf B1-Niveau.</li></ul>' +
       '<p class="dim small">Dazu kommt der Teil <b>Werte- und Orientierungswissen</b>. Deine Stärken (Hören, Lesen, Aussprache) zählen also schon viel! Schreiben ist dein Sicherheitsnetz.</p></div>' +
       '<h3>Ein ruhiger Gedanke</h3><div class="card">' + U.esc(UI.pick(CALM, 1)[0]) + "</div></div>";
+  }
+  function nextCard() {
+    if (!APP.nextStep) return "";
+    const s = APP.nextStep();
+    return '<div class="card pnext"><span class="dim small">🧭 Dein Lernweg · nächster Schritt</span>' +
+      (s ? '<button class="b primary" data-go="lernweg">▶ ' + U.esc(s.title) + "</button>" : '<button class="b" data-go="lernweg">Alles erledigt 🌸 — Lernweg ansehen</button>') + "</div>";
   }
   function saveCard() {
     const F = APP.file;

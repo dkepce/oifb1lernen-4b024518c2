@@ -26,7 +26,8 @@
     D.notes = D.notes || {};        // speaking: her own texts (intro etc.)
     D.writings = D.writings || {};  // writing task id -> her text
     D.tests = D.tests || {};        // test id -> {answers, score}
-    D.official = D.official || {};  // official ÖIF Übungstest answer grids she fills in
+    D.official = D.official || {};
+    D.path = D.path || {};          // Lernweg: step id -> 1 when she ticked it herself  // official ÖIF Übungstest answer grids she fills in
   };
   APP.fixData();
 

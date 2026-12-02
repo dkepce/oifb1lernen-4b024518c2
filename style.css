@@ -157,3 +157,16 @@ dialog .row{margin-top:12px}
   #stage{padding:14px 12px 60px}
 }
 @media print{aside,.topbar,#toast,.exbar,button{display:none!important}.app{display:block}#stage{overflow:visible}}
+
+/* Lernweg */
+.pnext{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border-left:6px solid var(--banner)}
+.pnext .b{text-align:left;white-space:normal}
+.pstage summary{cursor:pointer}
+.pstep{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-top:1px solid var(--line)}
+.pstep.next{background:color-mix(in srgb,var(--banner) 18%,var(--card));border-radius:8px}
+.pstep.done .plink b{opacity:.55;text-decoration:line-through}
+.pchk input{width:18px;height:18px;margin-top:3px;cursor:pointer}
+.plink{flex:1;border:0;background:none;text-align:left;cursor:pointer;color:inherit;padding:0;font:inherit}
+.plink b{display:block;font-weight:600}
+.plink small{display:block;opacity:.75}
+.plink:hover b{text-decoration:underline}
