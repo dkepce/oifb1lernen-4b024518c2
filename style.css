@@ -148,7 +148,52 @@ dialog .row{margin-top:12px}
 .rec .dot{width:10px;height:10px;border-radius:50%;background:#e98f8f;display:none}
 .rec.on .dot{display:inline-block;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.3}}
+/* Notizen: notebook, side pane, post-its, right-click menu (js/notes.js) */
+.mainrow{flex:1;display:flex;min-height:0}
+.mainrow #stage{min-width:0}
+#btnPane.on{background:var(--c);border-color:transparent;font-weight:600}
+#npane{position:relative;width:340px;flex:none;overflow:auto;border-left:1px solid var(--line);background:color-mix(in srgb,var(--c) 10%,var(--bg));padding:12px 14px 40px;display:flex;flex-direction:column;gap:8px}
+#npane[hidden]{display:none}
+.pgrip{position:absolute;left:0;top:0;bottom:0;width:6px;cursor:ew-resize}
+.pgrip:hover{background:color-mix(in srgb,var(--c) 60%,transparent)}
+.phead{margin-bottom:4px}
+.nbgrid{display:grid;grid-template-columns:220px 1fr;gap:12px;align-items:start}
+.nblist{display:flex;flex-direction:column;gap:6px}
+.nbitem{text-align:left;border:1px solid var(--line);border-left:5px solid var(--c);background:var(--card);border-radius:8px;padding:7px 10px;cursor:pointer}
+.nbitem.on{background:color-mix(in srgb,var(--c) 30%,var(--card))}
+.nbitem small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nbed{display:flex;flex-direction:column;gap:8px}
+.nbtitle{font-weight:600;width:100%}
+.nbtext{min-height:55vh;background-image:repeating-linear-gradient(transparent 0 calc(1.5em - 1px),var(--line) calc(1.5em - 1px) 1.5em);background-attachment:local;line-height:1.5em;padding-top:4px}
+.nbtext.sm{min-height:45vh}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;padding:6px}
+.postit{--pc:#fff59d;background:var(--pc);color:#333;border-radius:2px 2px 14px 2px;box-shadow:0 6px 14px rgba(0,0,0,.18);padding:6px 10px 8px;display:flex;flex-direction:column;min-height:210px;font-family:"Segoe Print","Noteworthy","Bradley Hand",cursive;font-size:.92em}
+.board .postit:nth-child(3n+1){transform:rotate(-1.2deg)}
+.board .postit:nth-child(3n+2){transform:rotate(.8deg)}
+.postit.mini{min-height:120px;flex:none}
+.postit.floating{position:fixed;z-index:30;width:240px;height:260px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.postit textarea{flex:1;border:0;background:transparent;resize:none;min-height:70px;padding:2px 0;font:inherit;color:#333;outline:none}
+.pbar{display:flex;align-items:center;gap:4px;margin:-6px -10px 4px;padding:5px 8px;background:color-mix(in srgb,var(--pc) 100%,black 7%);cursor:grab}
+.pdot{width:15px;height:15px;border-radius:50%;border:1px solid rgba(0,0,0,.2);padding:0;cursor:pointer}
+.pdot.on{outline:2px solid #555;outline-offset:1px}
+.pdots{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.pdot.pick{position:relative;display:inline-block;overflow:hidden;background-image:conic-gradient(from 0deg,#f66,#fd6,#6d6,#6cf,#c6f,#f66)!important;background-size:7px 7px;background-position:center;background-repeat:no-repeat}
+.pdot.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.psave{font-size:11px;padding:0 2px!important}
+.postit .px{color:#555;padding:0 4px}
+.pquote{font-style:italic;font-size:.9em;color:#555;border-left:3px solid rgba(0,0,0,.2);padding-left:6px;margin-bottom:4px;font-family:"Segoe UI",system-ui,sans-serif}
+.pfoot{display:flex;align-items:center;gap:6px;font-size:11px;color:#666;font-family:"Segoe UI",system-ui,sans-serif}
+.pfoot>span:first-child,.plink{flex:1;text-align:left}
+.plink{color:#555;padding:0;font-size:11px;text-decoration:underline dotted}
+.pdone{margin-left:auto;flex:none;width:28px;height:28px;border-radius:50%;border:2.5px solid #2e7d32;background:#fff;color:#2e7d32;font-size:15px;padding:0;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.pdone:hover{background:#2e7d32;color:#fff}
+.cmenu{position:fixed;z-index:40;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;display:flex;flex-direction:column;min-width:220px}
+.cmenu button{border:0;background:none;text-align:left;padding:7px 12px;border-radius:7px;cursor:pointer}
+.cmenu button:hover{background:color-mix(in srgb,var(--c) 30%,var(--card))}
 @media (max-width:760px){
+  .nbgrid{grid-template-columns:1fr}
+  #npane{position:fixed;inset:auto 0 0 0;width:auto!important;height:55vh;z-index:6;border-left:0;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.15)}
+  .pgrip{display:none}
   .app{grid-template-columns:1fr}
   aside{position:fixed;inset:0 30% 0 0;z-index:5;transform:translateX(-105%);transition:.25s;box-shadow:4px 0 20px rgba(0,0,0,.15)}
   aside.open{transform:none}
@@ -156,7 +201,7 @@ dialog .row{margin-top:12px}
   .board{grid-template-columns:1fr}
   #stage{padding:14px 12px 60px}
 }
-@media print{aside,.topbar,#toast,.exbar,button{display:none!important}.app{display:block}#stage{overflow:visible}}
+@media print{#npane,.postit.floating,.cmenu,aside,.topbar,#toast,.exbar,button{display:none!important}.app{display:block}#stage{overflow:visible}}
 
 /* Lernweg */
 .pnext{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border-left:6px solid var(--banner)}

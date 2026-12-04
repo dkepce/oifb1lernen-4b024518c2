@@ -356,12 +356,12 @@
   /* right-click on a highlighted word anywhere in the app */
   document.addEventListener("contextmenu", e => {
     if (e.target.closest("input,textarea")) return;
+    if (e.target.closest(".postit,.cmenu,.wpop")) return;
     const sel = String(window.getSelection() || "").trim();
-    if (!sel || sel.split(/\s+/).length > 4 || sel.length > 60) return;
     e.preventDefault();
     let sentence = "";
-    try { const t = window.getSelection().anchorNode.textContent || ""; const m = t.match(new RegExp("[^.!?\\n]*" + sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[^.!?\\n]*[.!?]?")); sentence = m ? m[0].trim().slice(0, 160) : ""; } catch (er) { }
-    UI.wordPopup(sel, e.clientX, e.clientY, sentence);
+    if (sel) try { const t = window.getSelection().anchorNode.textContent || ""; const m = t.match(new RegExp("[^.!?\\n]*" + sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[^.!?\\n]*[.!?]?")); sentence = m ? m[0].trim().slice(0, 160) : ""; } catch (er) { }
+    if (APP.NOTES) APP.NOTES.menu(e, sel, sentence); else if (sel) UI.wordPopup(sel, e.clientX, e.clientY, sentence);
   });
   document.addEventListener("mousedown", e => { if (pop && !e.target.closest(".wpop")) closePop(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closePop(); });

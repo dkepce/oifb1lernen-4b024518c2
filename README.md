@@ -26,6 +26,7 @@ Online calls: right-click word lookup and the 🇹🇷 hint button send only the
 | `js/s_grammatik.js` | grammar topics: teaching + exercises |
 | `js/s_sprechen.js` | speaking: intro, questions, pictures, planning, recorder |
 | `js/s_schreiben.js` | letters in 4 levels |
+| `js/notes.js` | Notizbuch + Post-its: section, side pane next to any tab, right-click menu |
 | `js/s_tests.js` | model tests, official ÖIF links + answer grid, Werte, Videos |
 | `data/*.js` | all content (original; vocabulary, grammar, texts, scripts, tests, Turkish) |
 | `sw.js` | network-first service worker (every script must be in SHELL) |

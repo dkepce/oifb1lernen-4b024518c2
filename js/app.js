@@ -12,7 +12,7 @@
     candy: { name: "Zuckerwatte", dark: false, banner: "#e7a9c4", colors: ["#c9e4f9", "#d5f0d0", "#e3d1f5", "#fcd0c0", "#f9c6de", "#fbe9b0", "#bfeee6"] },
     night: { name: "Nacht", dark: true, banner: "#4b6a73", colors: ["#7fb2c6", "#86c9a4", "#a995d6", "#e3a574", "#d98fb3", "#d9c36a", "#e58f8f"] }
   };
-  const ORDER = ["hoeren", "wortschatz", "grammatik", "sprechen", "schreiben", "tests", "werte", "videos"];
+  const ORDER = ["hoeren", "wortschatz", "grammatik", "sprechen", "schreiben", "tests", "werte", "videos", "notizen"];
   APP.sections = {};
   APP.section = (id, def) => { APP.sections[id] = def; };
   APP.colorOf = id => { const th = APP.THEMES[APP.S.theme] || APP.THEMES.pastel, i = ORDER.indexOf(id); return i < 0 ? th.banner : th.colors[i % th.colors.length]; };
@@ -38,6 +38,7 @@
     st.scrollTop = 0;
     if (sec) sec.render(st, APP.ui.sub || {}); else home(st);
     UI.wireHints(st);
+    if (APP.NOTES) APP.NOTES.pane();
   };
   APP.go = function (view, sub) { APP.ui.view = view; APP.ui.sub = sub || null; APP.saveUI(); $("#side").classList.remove("open"); APP.render(); };
   APP.sub = function (sub) { APP.go(APP.ui.view, sub); };
@@ -95,6 +96,7 @@
       '<div class="setrow"><label>Stimme</label><select id="setVoice"><option value="">automatisch' + (vs.length ? "" : " (keine deutsche Stimme gefunden)") + "</option>" + vs.map(v => '<option' + (v.name === APP.S.voice ? " selected" : "") + ">" + U.esc(v.name) + "</option>").join("") + '</select><button class="b" id="testVoice">🔊 Test</button></div>' +
       '<div class="setrow"><label>Hilfen</label><label><input type="checkbox" id="setEN"' + (APP.S.hintsEN !== false ? " checked" : "") + '> 🇬🇧 Englisch</label><label><input type="checkbox" id="setTR"' + (APP.S.hintsTR !== false ? " checked" : "") + "> 🇹🇷 Türkçe</label></div>" +
       '<p class="dim small">Wort nachschlagen: Wort markieren → Rechtsklick (Mac: mit zwei Fingern klicken). Bekannte Wörter kommen aus der App, andere werden online übersetzt (nur das markierte Wort wird gesendet).</p>' +
+      '<p class="dim small">Rechtsklick irgendwo → 📝 Post-it hinzufügen, 📓 Markierung ins Notizbuch, ◧ Notizen neben jedem Bereich.</p>' +
       '<p class="dim small">Tipp für den Mac: Unter Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte → Systemstimme kannst du weitere deutsche Stimmen (z. B. „Anna“) laden.</p>';
     $$("[data-theme]").forEach(b => b.addEventListener("click", () => { APP.S.theme = b.dataset.theme; APP.save(); APP.render(); settings(); }));
     $("#setFs").addEventListener("input", e => { APP.S.fs = +e.target.value; applyTheme(); APP.saveSoon(); });

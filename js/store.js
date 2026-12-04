@@ -27,6 +27,8 @@
     D.writings = D.writings || {};  // writing task id -> her text
     D.tests = D.tests || {};        // test id -> {answers, score}
     D.official = D.official || {};
+    D.notebook = D.notebook || [];  // Notizbuch pages {id, title, text, created, updated}
+    D.postits = D.postits || [];    // Post-its {id, text, quote, color, ctx:{view, sub, label}, created}
     D.path = D.path || {};          // Lernweg: step id -> 1 when she ticked it herself  // official ÖIF Übungstest answer grids she fills in
   };
   APP.fixData();
