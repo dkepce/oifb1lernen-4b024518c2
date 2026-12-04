@@ -12,6 +12,7 @@
   N.COLORS = COLORS;
   const FIXED = ["gelb", "rosa", "gruen", "blau", "orange"];   // last slot = her own colour (picker) + her saved colours in APP.S.postitSaved
   const colOf = c => COLORS[c] || (/^#[0-9a-f]{6}$/i.test(c || "") ? c : COLORS.gelb);
+  N.colOf = colOf;
   const saved = () => (APP.S.postitSaved = APP.S.postitSaved || []);
   /* colour row: 5 fixed dots, her saved colours (double-click removes), 🎨 picker, 💾 save current colour */
   function dots(cur, id) {
@@ -46,9 +47,32 @@
   function lastPage() { fixed(); return D().notebook.slice().sort((a, b) => (b.updated || "").localeCompare(a.updated || ""))[0]; }
 
   /* ---------- HTML pieces ---------- */
+  /* page content: p.html (formatted, from the editor) + p.text (plain copy for previews/old files).
+     Old pages have only p.text → shown as one line per <div>. sanitize keeps only the tags the toolbar makes. */
+  const KEEP = { B: 1, STRONG: 1, I: 1, EM: 1, H3: 1, UL: 1, OL: 1, LI: 1, DIV: 1, P: 1, BR: 1, SPAN: 1 };
+  function sanitize(html) {
+    const t = document.createElement("template"); t.innerHTML = html || "";
+    (function clean(el) {
+      Array.from(el.childNodes).forEach(n => {
+        if (n.nodeType === 3) return;
+        if (n.nodeType !== 1 || /^(SCRIPT|STYLE|IFRAME|OBJECT)$/.test(n.tagName)) { n.remove(); return; }
+        clean(n);
+        if (!KEEP[n.tagName]) { n.replaceWith(...n.childNodes); return; }
+        const bg = n.style && n.style.backgroundColor, cls = n.tagName === "UL" && n.classList.contains("chk"), c = n.tagName === "LI" && n.getAttribute("data-c");
+        Array.from(n.attributes).forEach(a => n.removeAttribute(a.name));
+        if (bg && bg !== "transparent" && !/rgba\(.*,\s*0\)/.test(bg)) n.style.backgroundColor = bg;
+        if (cls) n.className = "chk"; if (c) n.setAttribute("data-c", c === "1" ? "1" : "0");
+      });
+    })(t.content);
+    return t.innerHTML;
+  }
+  N.htmlOf = p => p.html != null ? sanitize(p.html) : (p.text || "").split("\n").map(l => "<div>" + (U.esc(l) || "<br>") + "</div>").join("");
+  N.sanitize = sanitize;
+  const TOOLS = [["h", "Überschrift", "<b>H</b>"], ["b", "Fett (Strg+B)", "<b>B</b>"], ["i", "Kursiv (Strg+I)", "<i>I</i>"], ["hl", "Markieren", "🖍"], ["ul", "Aufzählung", "•≡"], ["chk", "Checkliste", "☑"]];
   function pageEditor(p, small) {
     return '<input type="text" class="nbtitle" data-nbt="' + p.id + '" value="' + U.esc(p.title) + '" placeholder="Titel">' +
-      '<textarea class="nbtext' + (small ? " sm" : "") + '" data-nb="' + p.id + '" placeholder="Schreib hier deine Notizen … (wird automatisch gespeichert)">' + U.esc(p.text) + "</textarea>" +
+      '<div class="nbtools">' + TOOLS.map(t => '<button type="button" class="b" data-fmt="' + t[0] + '" title="' + t[1] + '">' + t[2] + "</button>").join("") + "</div>" +
+      '<div class="nbtext rich' + (small ? " sm" : "") + '" contenteditable="true" data-nb="' + p.id + '" data-ph="Schreib hier deine Notizen … (wird automatisch gespeichert)">' + N.htmlOf(p) + "</div>" +
       '<div class="row dim small"><span>Angelegt ' + day(p.created) + "</span><span class=\"spacer\"></span><button class=\"ghost small\" data-nbdel=\"" + p.id + '">🗑 Seite löschen</button></div>';
   }
   function noteHTML(p, mini) {
@@ -75,14 +99,14 @@
       if (tab === "postits") {
         body.innerHTML = '<p class="dim small">Neues Post-it: <b>Rechtsklick</b> irgendwo in der App → „Post-it hinzufügen“. Farbe oben ändern, Text direkt bearbeiten.</p>' +
           (P.length ? '<div class="board">' + P.map(p => noteHTML(p)).join("") + "</div>" : '<div class="card soft">Noch keine Post-its. Probier es: Rechtsklick auf ein Wort im Text → 📝 Post-it hinzufügen.</div>') +
-          '<div class="row" style="margin-top:12px"><button class="b" data-newpi>＋ Leeres Post-it</button></div>';
+          '<div class="row" style="margin-top:12px"><button class="b" data-newpi>＋ Leeres Post-it</button></div>' + (N.exportBar && P.length ? N.exportBar("postits") : "");
         const nb = $("[data-newpi]", body); nb.addEventListener("click", e => { const r = nb.getBoundingClientRect(); N.create(r.left, r.top - 260, ""); });
         return;
       }
       const sel = page(sub.page) || lastPage();
       body.innerHTML = '<div class="nbgrid"><div class="nblist"><button class="b primary" data-nbnew>＋ Neue Seite</button>' +
         D().notebook.map(p => '<button class="nbitem' + (sel && p.id === sel.id ? " on" : "") + '" data-nbopen="' + p.id + '"><b>' + U.esc(p.title || "Ohne Titel") + "</b><small>" + U.esc((p.text || "").slice(0, 50)) + "</small></button>").join("") +
-        '</div><div class="card nbed">' + (sel ? pageEditor(sel) : '<p>Dein Notizbuch ist noch leer. Hier kannst du alles aufschreiben, was dir beim Lernen hilft: Regeln, Wörter, Sätze für die Prüfung …</p><p class="dim small">Your own notes while studying — saved automatically.</p>') + "</div></div>";
+        '</div><div class="card nbed">' + (sel ? pageEditor(sel) : '<p>Dein Notizbuch ist noch leer. Hier kannst du alles aufschreiben, was dir beim Lernen hilft: Regeln, Wörter, Sätze für die Prüfung …</p><p class="dim small">Your own notes while studying — saved automatically.</p>') + "</div></div>" + (N.exportBar && sel ? N.exportBar("page", sel.id) : "");
       $("[data-nbnew]", body).addEventListener("click", () => APP.sub({ tab: "buch", page: newPage().id }));
       $$("[data-nbopen]", body).forEach(b => b.addEventListener("click", () => APP.sub({ tab: "buch", page: b.dataset.nbopen })));
     }
@@ -133,6 +157,14 @@
     const t = e.target, id = t.dataset && (t.dataset.nb || t.dataset.nbt || t.dataset.pi); if (!id) return;
     const sel = t.dataset.nb ? "[data-nb" : t.dataset.nbt ? "[data-nbt" : "[data-pi";
     const o = t.dataset.pi ? pit(id) : page(id); if (!o) return;
+    if (t.dataset.nb) {   // rich editor
+      $$('ul.chk li[data-c="1"]', t).forEach(li => { if (!li.textContent.trim()) li.setAttribute("data-c", "0"); });   // Enter copies the tick → new item starts empty
+      $$("ul:not(.chk) li[data-c]", t).forEach(li => li.removeAttribute("data-c"));
+      $$("ul.chk li:not([data-c])", t).forEach(li => li.setAttribute("data-c", "0"));
+      o.html = t.innerHTML; o.text = t.innerText; o.updated = now();
+      $$(sel + '="' + id + '"]').forEach(x => { if (x !== t) x.innerHTML = o.html; });
+      APP.saveSoon(); return;
+    }
     if (t.dataset.nbt) o.title = t.value; else o.text = t.value;
     if (!t.dataset.pi) o.updated = now();
     $$(sel + '="' + id + '"]').forEach(x => { if (x !== t) x.value = t.value; });
@@ -159,6 +191,46 @@
     if (d.nbdel) { const p = page(d.nbdel); if (p && confirm("Seite „" + (p.title || "Ohne Titel") + "“ löschen?")) { D().notebook = D().notebook.filter(x => x.id !== d.nbdel); APP.save(); if (APP.ui.view === "notizen") APP.sub({ tab: "buch" }); N.pane(); } return; }
     if (d.pgo) { const p = pit(d.pgo); if (p && p.ctx) APP.go(p.ctx.view, p.ctx.sub); }
   });
+
+  /* ---------- formatting toolbar (execCommand: old but works in every browser, keeps undo) ---------- */
+  const edOf = b => { const box = b.closest(".nbed,#npane"); return box && $(".rich", box); };
+  const selEl = () => { const s = getSelection(); if (!s.rangeCount) return null; const n = s.anchorNode; return n && (n.nodeType === 1 ? n : n.parentElement); };
+  const inside = (ed, el) => el && ed.contains(el);
+  function fmt(ed, k) {
+    ed.focus();
+    const el = selEl(), li = inside(ed, el) && el.closest("li"), ul = li && li.parentElement;
+    const cmd = (c, v) => document.execCommand(c, false, v);
+    if (k === "b") cmd("bold"); else if (k === "i") cmd("italic");
+    else if (k === "h") cmd("formatBlock", /^h3$/i.test(document.queryCommandValue("formatBlock")) ? "<div>" : "<h3>");
+    else if (k === "hl") {
+      const on = el && inside(ed, el) && (function f(x) { return x && x !== ed && ((x.style && x.style.backgroundColor && x.style.backgroundColor !== "transparent") || f(x.parentElement)); })(el);
+      cmd("styleWithCSS", true); cmd("hiliteColor", on ? "transparent" : "#fff176"); cmd("styleWithCSS", false);
+    } else if (k === "ul") { if (ul && ul.classList.contains("chk")) ul.classList.remove("chk"); else cmd("insertUnorderedList"); }
+    else if (k === "chk") {
+      if (ul && ul.classList.contains("chk")) cmd("insertUnorderedList");
+      else { if (!ul || ul.tagName !== "UL") cmd("insertUnorderedList"); const e2 = selEl(), u2 = e2 && e2.closest("ul"); if (u2 && inside(ed, u2)) u2.classList.add("chk"); }
+    }
+    ed.dispatchEvent(new Event("input", { bubbles: true })); toolState();
+  }
+  document.addEventListener("mousedown", e => { if (e.target.closest("[data-fmt]")) e.preventDefault(); });   // keep her selection
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-fmt]"); if (b) { const ed = edOf(b); if (ed) fmt(ed, b.dataset.fmt); return; }
+    const li = e.target.closest(".rich ul.chk > li");   // tick box = the area left of the text
+    if (li && e.clientX - li.getBoundingClientRect().left < 24) { li.setAttribute("data-c", li.getAttribute("data-c") === "1" ? "0" : "1"); li.closest(".rich").dispatchEvent(new Event("input", { bubbles: true })); }
+  });
+  document.addEventListener("paste", e => {   // paste as plain text, so web pages don't bring their fonts and colours
+    if (!e.target.closest || !e.target.closest(".rich")) return;
+    e.preventDefault(); document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text/plain"));
+  });
+  function toolState() {
+    const el = selEl(), ed = el && el.closest(".rich"); if (!ed) return;
+    const box = ed.closest(".nbed,#npane"), q = c => { try { return document.queryCommandState(c); } catch (er) { return false; } };
+    const li = el.closest("li"), chk = !!(li && li.closest("ul.chk"));
+    const st = { h: /^h3$/i.test(document.queryCommandValue("formatBlock")), b: q("bold"), i: q("italic"), ul: !!li && !chk, chk,
+      hl: (function f(x) { return x && x !== ed && ((x.style && x.style.backgroundColor && x.style.backgroundColor !== "transparent") || f(x.parentElement)); })(el) };
+    $$("[data-fmt]", box).forEach(b => b.classList.toggle("on", !!st[b.dataset.fmt]));
+  }
+  document.addEventListener("selectionchange", toolState);
 
   /* ---------- new post-it (floating, drag by the bar, ✔ saves) ---------- */
   N.create = function (x, y, quote, color) {
@@ -224,7 +296,9 @@
       else if (k.cm === "pane") N.togglePane();
       else if (k.cm === "nb") {
         const p = page(APP.ui.panePage) || lastPage() || newPage("Aus dem Unterricht");
-        p.text = (p.text ? p.text.replace(/\s+$/, "") + "\n\n" : "") + "„" + sel + "“  (" + ctxNow().label + ")\n"; p.updated = now();
+        const lab = ctxNow().label;
+        p.html = N.htmlOf(p) + "<div>„" + U.esc(sel) + "“ <i>(" + U.esc(lab) + ")</i></div>";
+        p.text = (p.text ? p.text.replace(/\s+$/, "") + "\n" : "") + "„" + sel + "“ (" + lab + ")"; p.updated = now();
         APP.ui.panePage = p.id; APP.ui.paneTab = "buch"; APP.save(); N.togglePane(true); refreshStage();
         APP.toast("📓 In „" + (p.title || "Notizbuch") + "“ eingefügt");
       }
